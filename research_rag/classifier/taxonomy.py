@@ -178,9 +178,12 @@ def _choose_node(
         )
     else:
         reuse_clause = (
-            "Reuse an existing option only when the paper genuinely belongs to "
-            "it; if it is merely loosely or tangentially related, create a new, "
-            "well-named category instead."
+            "Reuse an existing option ONLY if this paper's PRIMARY research "
+            "contribution belongs squarely in that area — the option must "
+            "describe what the paper is MAINLY about, not merely something it "
+            "uses, mentions, or applies in passing. "
+            "If no existing option fits the paper's primary topic well, create "
+            "a new category for the paper's actual main subject."
         )
     prompt = (
         f"Existing {level_label} options:\n{_options_block(nodes)}\n\n"

@@ -146,6 +146,17 @@ def cmd_pipeline(args: argparse.Namespace) -> None:
     cmd_extract(args)
     cmd_classify(args)
     cmd_index(args)
+    print("\n=== Auto-consolidating taxonomy (merging redundant sibling nodes) ===")
+    result = consolidate_taxonomy()
+    b = result.get("before", {})
+    a = result.get("after",  {})
+    delta_ss = b.get("subsubfields", 0) - a.get("subsubfields", 0)
+    delta_s  = b.get("subfields",    0) - a.get("subfields",    0)
+    if delta_ss or delta_s:
+        print(f"  Merged {delta_s} subfield(s), {delta_ss} sub-subfield(s) "
+              f"({b['subsubfields']} → {a['subsubfields']} leaves)")
+    else:
+        print("  No redundant nodes found.")
 
 
 def _print_result(result: dict) -> None:

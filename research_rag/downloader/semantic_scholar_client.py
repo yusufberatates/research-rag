@@ -32,19 +32,40 @@ FIELDS = "title,abstract,year,authors,openAccessPdf,externalIds"
 # Status codes worth retrying with backoff (rate limit + transient server errors).
 _RETRYABLE_STATUS = {429, 500, 502, 503, 504}
 
+# Session-level flag: set after the search endpoint exhausts all retries so
+# subsequent pipeline topics don't burn another ~60 s waiting on a clearly-down
+# endpoint. Resets automatically on a fresh process; call
+# reset_s2_search_status() to retry within a long-running session.
+_s2_search_down = False
+
+# The /paper/search endpoint is throttled far more aggressively than /references
+# or /paper/{id}, so cap its retries at 3 (saves ~60 s when the endpoint is down
+# for the session) while leaving refs/paper at S2_MAX_RETRIES.
+_SEARCH_MAX_RETRIES = min(S2_MAX_RETRIES, 3)
+
+
+def reset_s2_search_status() -> None:
+    """Clear the session-down flag so search is retried (e.g. after a wait)."""
+    global _s2_search_down
+    _s2_search_down = False
+
 
 def _headers() -> dict:
     """Authenticated header when an API key is configured, else keyless."""
     return {"x-api-key": SEMANTIC_SCHOLAR_API_KEY} if SEMANTIC_SCHOLAR_API_KEY else {}
 
 
-def _get_with_backoff(url: str, params: dict, timeout: int = 30) -> requests.Response:
+def _get_with_backoff(
+    url: str, params: dict, timeout: int = 30, max_retries: int | None = None
+) -> requests.Response:
     """GET with optional exponential backoff on 429/5xx.
 
     When ``S2_BACKOFF_ENABLED`` is off, behaves like a plain single request
     (raising for status), preserving the previous fail-fast behaviour.
+    ``max_retries`` overrides ``S2_MAX_RETRIES`` for callers that need a
+    shorter retry budget (e.g. the search endpoint).
     """
-    attempts = S2_MAX_RETRIES if S2_BACKOFF_ENABLED else 0
+    attempts = (max_retries if max_retries is not None else S2_MAX_RETRIES) if S2_BACKOFF_ENABLED else 0
     for attempt in range(attempts + 1):
         s2_limiter.acquire()
         resp = requests.get(url, params=params, timeout=timeout, headers=_headers())
@@ -108,9 +129,22 @@ def _paper_from_item(item: dict) -> SemanticScholarPaper | None:
 
 
 def search(query: str, max_results: int = 20) -> list[SemanticScholarPaper]:
+    global _s2_search_down
     assert_domain_allowed(SEARCH_URL)
+    if _s2_search_down:
+        print("S2 search skipped (endpoint was down earlier this session; arXiv-only mode).")
+        return []
     params = {"query": query, "limit": max_results, "fields": FIELDS}
-    resp = _get_with_backoff(SEARCH_URL, params=params, timeout=30)
+    try:
+        resp = _get_with_backoff(SEARCH_URL, params=params, timeout=30, max_retries=_SEARCH_MAX_RETRIES)
+    except requests.HTTPError as exc:
+        _s2_search_down = True
+        print(
+            f"S2 search failed ({exc.response.status_code if exc.response is not None else '?'}) "
+            "after all retries — switching to arXiv-only mode for this session. "
+            "Call reset_s2_search_status() or restart to retry."
+        )
+        return []
     time.sleep(SEMANTIC_SCHOLAR_REQUEST_DELAY_SECONDS)
 
     data = resp.json()

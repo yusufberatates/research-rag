@@ -367,13 +367,13 @@ def evaluation() -> None:
     judges = json.loads(results.read_text(encoding="utf-8"))["judges"]
     labels = {"vector": "Vector only", "vector_bm25": "Vector + keywords, no tree", "bm25": "Keywords only",
               "find": "Find papers (tree + both)", "tree": "Tree only"}
-    names = {"author": "Judge: author", "claude": "Judge: Claude (AI)"}
+    names = {"author_with_ai": "Judge: author with AI help", "claude": "Judge: Claude (AI)"}
     s = Svg(1200, 452, "Ranking quality of five searches, scored by two judges")
     s.text(24, 36, "Plain vector search ranked papers best, for both judges", 20, weight=600)
     s.text(24, 58, "Mean nDCG of the top 8 papers over 30 questions. 1 is a perfect ranking; higher is better.", 13, MUTED)
     for i, (judge, color) in enumerate(zip(names, (BLUE, ORANGE))):
-        s.rect(24 + i * 170, 78, 12, 12, color, color, r=3)
-        s.text(42 + i * 170, 89, names[judge], 13)
+        s.rect(24 + i * 220, 78, 12, 12, color, color, r=3)
+        s.text(42 + i * 220, 89, names[judge], 13)
     x0, scale = 250, 860
     bottom = 112 + 64 * len(labels)
     for tick in (0, 0.25, 0.5, 0.75, 1):

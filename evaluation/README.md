@@ -3,7 +3,10 @@
 Does descending the topic tree find better papers than plain search?
 
 **Result:** no. Plain vector search ranked papers better than the tree, and better than the
-app's Find papers, which merges the tree with two other searches. Both judges agree on that.
+app's Find papers, which merges the tree with two other searches. Both sets of marks show that.
+
+**Who judged:** the author with the help of an AI tool ("author" below), and Claude, an AI
+model. No set of marks was made by a person alone.
 
 ## Results
 
@@ -82,7 +85,8 @@ not on the main result.
 
 - **Marks:** every paper that any method returned was marked relevant, partly relevant or not
   relevant. Neither judge was shown which method found a paper or how high it was ranked.
-  - **Author:** the repository's author, with title, year and abstract in random order.
+  - **Author:** the repository's author, helped by an AI tool. The sheet gave title, year and
+    abstract in random order.
   - **Claude:** the AI model that also wrote the questions and this code. It read titles and
     the first 330 characters of each abstract, in another random order. It had seen the
     author's marks as numbered lists, without titles, before marking.
@@ -101,7 +105,10 @@ not on the main result.
 
 ## Limits
 
-- Two judges, one of them an AI that built the experiment; one corpus and one model. The questions come from the corpus's own topics, so
+- AI took part in both sets of marks, so their agreement does not show that a person would
+  agree. Marks made by a person alone, even for some of the questions, would test that.
+- One of the judges, Claude, also built the experiment.
+- One corpus and one model. The questions come from the corpus's own topics, so
   they say little about questions it cannot answer.
 - Relevance is judged from abstracts, not full papers.
 - This measures the paper list, not the written answers. Those use the tree too.
@@ -113,5 +120,5 @@ Close the web interface first and use the project's `.venv`.
 ```
 python evaluation/evaluate.py run
 python evaluation/evaluate.py sheet
-python evaluation/evaluate.py score author=marks_1.txt claude=marks_2.txt
+python evaluation/evaluate.py score author_with_ai=marks_1.txt claude=marks_2.txt
 ```

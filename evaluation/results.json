@@ -3,7 +3,7 @@
   "papers": 537,
   "k": 8,
   "judges": {
-    "author": {
+    "author_with_ai": {
       "questions_scored": 30,
       "questions_without_a_relevant_paper": [],
       "methods": {
@@ -2955,7 +2955,7 @@
     }
   },
   "agreement": {
-    "author / claude": {
+    "author_with_ai / claude": {
       "papers": 504,
       "same_mark": 0.635,
       "same_side": 0.78,

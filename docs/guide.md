@@ -141,7 +141,19 @@ to it as in Step 1, or name another model for the current session:
 $env:OLLAMA_LLM_MODEL = "phi4-mini"
 ```
 
-The [README](../README.md#choosing-a-model) compares the two models of Step 1.
+Two models compared on a four-core laptop with 12 GB of memory and no
+graphics card:
+
+| | `qwen2.5:7b` | `phi4-mini` (3.8B) |
+|---|---|---|
+| Correct main field, 33 papers (two runs) | 25, 25 | 19, 15 |
+| Correct keep/drop decision, 10 papers | 10 | 7 |
+| Time to choose a main field | 17–18 s | 12 s |
+| Time per written answer | 2–5.5 min | 1.5–2 min |
+| Memory in use | 5.5 GB | 3.7 GB |
+
+This is a small check with labels set by hand before each run, not a benchmark. Both
+models often misfile review papers and microwave radar papers.
 
 Fetching classifies papers with the model the interface was started with, so start it
 with `.\run_ui.ps1 -Model research` before you use the "Fetch papers" tab.
@@ -212,6 +224,13 @@ derive from the assigned field).
 | `--library <name> <command>` | run any command on that library (default: `quantum_radar`) |
 
 The web interface can also create a library for any other subject.
+
+The default library starts with seven fixed main fields: quantum illumination theory, microwave
+quantum radar, Rydberg atomic receivers, quantum LiDAR, quantum detection theory, supporting
+quantum optics, and critical assessment literature. Subfields and topics are added as papers are
+classified. The Browse tab of the web interface shows them:
+
+![Browse: the taxonomy with its descriptions and the papers filed in each topic](images/ui_browse.png)
 
 ### Corpus growth
 
@@ -342,7 +361,7 @@ The tests need neither Ollama nor the internet, and never touch `data/`.
 - Classification quality is bounded by the local model; occasional misroutes
   happen (e.g. LiDAR papers landing under detection/illumination). Clean up with
   `consolidate_taxonomy` and/or `reclassify`.
-- Answer quality is bounded by the same model, and retrieval quality has not been
-  measured against a labelled benchmark.
+- Answer quality is bounded by the same model and has not been evaluated. The ranking
+  of papers has: see [`evaluation/`](../evaluation/README.md).
 - GROBID and OCR are optional/best‑effort; the pipeline degrades gracefully
   without them.

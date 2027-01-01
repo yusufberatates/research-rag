@@ -20,16 +20,30 @@ taxonomy run alongside, so a paper filed in the wrong branch can still be found.
 This is recorded output from the example corpus. The full record is in
 [`docs/examples/query_trace.json`](docs/examples/query_trace.json).
 
-![Trace of one question: the branch chosen at each level, the best hits of each of the three searches, and the generated answer beside its numbered sources](docs/images/query_trace.svg)
+The same question went to two separate functions. Each runs its own search:
 
-The last step down the tree went wrong here: the model picked "superconducting circuits",
-which holds few papers about Rydberg sensors. The two searches that ignore the tree found
-the right papers anyway, and all six sources of the answer are about Rydberg sensors.
+- **A. Find papers** returns a ranked reading list. Here 5 of its 8 papers are on topic.
+- **B. Ask a question** writes an answer from the excerpts it retrieved. Here all 6 of its
+  sources are about Rydberg sensors.
 
-The answer is shown exactly as the model wrote it. Checked against the papers, it has two
-slips: "compact and portable" comes from source [5], not [1], and reference waves offset in
-frequency are used in [1] to measure amplitude and phase, not AM and FM. Treat an answer as
-a guide to the cited papers and check claims there.
+So the sources of the answer say nothing about the precision of the paper list, and one
+question measures neither.
+
+![Trace of one question in two parts. A, Find papers: the branch chosen at each level, the best hits of each of the three searches, and the merged list with off-topic papers marked. B, Ask a question: the generated answer beside its numbered sources](docs/images/query_trace.svg)
+
+**What went wrong in A.** The model chose the right main field but the wrong final topic,
+"superconducting circuits". That topic holds three papers and none is about Rydberg sensors:
+two study superconducting circuits and one is general theory. All three entered the merged
+list, one of them in first place. The five relevant papers came from the two searches that
+ignore the tree. They keep a wrong turn from hiding the right papers, but they do not remove
+the wrong ones.
+
+**What to check in B.** The route behind the answer was not recorded, so this trace cannot
+show whether it took the same wrong turn. The answer is shown exactly as the model wrote
+it. Checked against the papers, it has two slips: "compact and portable" comes from source
+[5], not [1], and reference waves offset in frequency are used in [1] to measure amplitude
+and phase, not AM and FM. Treat an answer as a guide to the cited papers and check claims
+there.
 
 ## Web Interface
 

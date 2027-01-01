@@ -19,7 +19,8 @@ from llama_index.core.vector_stores import ExactMatchFilter, MetadataFilters
 
 from research_rag.classifier.taxonomy import load_taxonomy
 from research_rag.indexing import get_index
-from research_rag.library import Library, list_libraries, paper_count
+from research_rag.indexing.vector_store import get_qdrant_client
+from research_rag.library import Library, active, list_libraries, paper_count
 from research_rag.llm import ensure_available, generate
 from research_rag.paper_ids import title_key
 
@@ -219,6 +220,8 @@ def _best_per_paper(nodes: list, limit: int) -> list:
 def _search(request: str, path: list[str], limit: int) -> tuple[dict[str, list], list[str]]:
     """Run the three searches. Each returns one chunk per paper, best first.
     Also returns the branch the tree search ended up using."""
+    if not get_qdrant_client().collection_exists(active().collection):
+        return {name: [] for name in _SEARCH_WEIGHTS}, []  # papers sorted but not indexed yet
     index = get_index()
     vector = index.as_retriever(similarity_top_k=_CHUNKS_PER_SEARCH).retrieve(request)
     tree, used = routed_retrieve(request, path, _CHUNKS_PER_SEARCH) if path else ([], [])

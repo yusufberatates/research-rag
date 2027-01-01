@@ -50,7 +50,7 @@ def judge_relevance(title: str, abstract: str) -> tuple[bool, str | None]:
 
     # Relevant: keep it. Field is best-effort -- a paper the model judged
     # relevant is NOT dropped just because its field guess didn't map cleanly.
-    m = re.search(r"FIELD:\s*(.+)", raw)
+    m = re.search(r"FIELD:\s*(.+)", raw, re.IGNORECASE)
     choice = (m.group(1).strip().lower() if m else "")
     if choice and choice != "none":
         cn = re.sub(r"[^a-z0-9]+", "_", choice).strip("_")

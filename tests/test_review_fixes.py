@@ -113,3 +113,17 @@ def test_ctrl_c_ends_a_command_without_a_traceback(lib, monkeypatch, capsys):
     monkeypatch.setattr(cli, "cmd_taxonomy", interrupted)
     monkeypatch.setattr(cli, "set_active", lambda _: None)
     assert cli.main(["taxonomy"]) == 130
+
+
+def test_second_library_with_the_same_folder_is_refused(tmp_path, monkeypatch):
+    """Names without Latin letters all become the folder "library"."""
+    from research_rag import library
+
+    monkeypatch.setattr(library, "LIBRARIES_DIR", tmp_path)
+    monkeypatch.setattr(library, "_cache", {})
+    library.create_library("光学", "optics", {"lenses": "d"})
+    library.create_library("光学", "optics, edited", {"lenses": "d"})  # same name: an update
+    with pytest.raises(ValueError, match="光学"):
+        library.create_library("化学", "chemistry", {"acids": "d"})
+    assert library.load_library("library").descriptor == "optics, edited"
+    assert [p.name for p in (tmp_path / "library").glob("library.json*")] == ["library.json"]

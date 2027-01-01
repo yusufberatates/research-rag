@@ -293,8 +293,11 @@ def run_fetch(
     active library, then consolidate. Each query is finished completely before
     the next starts, so a Stop keeps everything already processed searchable.
     """
+    from research_rag.downloader.semantic_scholar_client import reset_s2_search_status
     from research_rag.query import reset_bm25, reset_router_cache
 
+    # An outage during an earlier fetch must not switch the source off for good.
+    reset_s2_search_status()
     totals = {"downloaded": 0, "classified": 0, "indexed": 0, "queries_done": 0}
     known = node_paths()
     n = len(queries)

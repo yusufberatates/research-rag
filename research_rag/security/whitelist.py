@@ -6,7 +6,8 @@ the system from ever fetching content from an untrusted host.
 """
 from __future__ import annotations
 
-from urllib.parse import urlparse
+from urllib3.exceptions import LocationParseError
+from urllib3.util import parse_url
 
 from research_rag.config import ALLOWED_DOMAINS
 
@@ -15,8 +16,21 @@ class DomainNotAllowedError(Exception):
     """Raised when a URL's host is not on the whitelist."""
 
 
+def url_host(url: str) -> str:
+    """Host that ``requests`` would contact for ``url``, or "" if there is none.
+
+    Uses the parser that requests itself uses. urllib.parse reads
+    ``https://evil.example\\@arxiv.org/`` as arxiv.org, requests goes to
+    evil.example."""
+    try:
+        parts = parse_url(url)
+    except LocationParseError:
+        return ""
+    return (parts.host or "").lower() if parts.scheme in ("http", "https") else ""
+
+
 def is_domain_allowed(url: str) -> bool:
-    host = (urlparse(url).hostname or "").lower()
+    host = url_host(url)
     if not host:
         return False
     return any(host == d or host.endswith("." + d) for d in ALLOWED_DOMAINS)

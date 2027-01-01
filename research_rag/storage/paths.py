@@ -25,8 +25,12 @@ def write_json(path: Path, data) -> None:
     tmp.replace(path)
 
 
+# Windows limits a path to 260 characters by default, other systems a name to 255.
+_MAX_SLUG_CHARS = 100
+
+
 def topic_slug(topic: str) -> str:
-    slug = re.sub(r"[^a-z0-9]+", "_", topic.lower()).strip("_")
+    slug = re.sub(r"[^a-z0-9]+", "_", topic.lower()).strip("_")[:_MAX_SLUG_CHARS].rstrip("_")
     return slug or "untitled_topic"
 
 

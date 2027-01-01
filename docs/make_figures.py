@@ -171,43 +171,49 @@ def architecture() -> None:
 # --------------------------------------------------------------------------- #
 # 2. Trace of one real query
 # --------------------------------------------------------------------------- #
-def record_trace(question: str) -> None:
-    """Run ``question`` for real and store what each stage returned."""
+def record_trace(question: str | None) -> None:
+    """Run ``question`` for real and store what each stage returned. Without a
+    question, record only Find papers again and keep the stored answer."""
     from research_rag.library import use_library
     from research_rag.query import navigator, query_engine
 
+    old = json.loads(TRACE.read_text(encoding="utf-8")) if question is None else None
+    question = question or old["question"]
     lists: dict[str, list] = {}
-    merge = query_engine._rrf_merge
+    search = navigator._search
 
-    def spy(node_lists, top_k):
-        merged = merge(node_lists, top_k)
-        for name, nodes in zip(("routed", "flat", "bm25", "merged"), [*node_lists, merged]):
+    def spy(*args):
+        found, used = search(*args)
+        for name, key in (("routed", "tree"), ("flat", "vector"), ("bm25", "bm25")):
             lists[name] = [
                 {"title": n.node.metadata["title"], "field": n.node.metadata["field"],
-                 "score": round(n.score or 0, 3)} for n in nodes
+                 "score": round(n.score or 0, 3)} for n in found[key]
             ]
-        return merged
+        return found, used
 
-    query_engine._rrf_merge = navigator._rrf_merge = spy
+    navigator._search = spy
     try:
         lib, _ = navigator.choose_library(question)
         with use_library(lib.slug):
             start = time.time()
             found = navigator.find_papers(question)
-            find_seconds, find_lists = time.time() - start, dict(lists)
-            start = time.time()
-            answer = query_engine.answer_question(question)
-            ask_seconds = time.time() - start
+            find_seconds = time.time() - start
+            if old:
+                ask = old["ask"]
+            else:
+                start = time.time()
+                answer = query_engine.answer_question(question)
+                ask = {"seconds": round(time.time() - start), **answer}
     finally:
-        query_engine._rrf_merge = navigator._rrf_merge = merge
+        navigator._search = search
     for paper in found["papers"]:
         paper.pop("snippet")  # keep the papers' own text out of the repository
     TRACE.parent.mkdir(parents=True, exist_ok=True)
     TRACE.write_text(json.dumps({
         "question": question, "model": query_engine.OLLAMA_LLM_MODEL, "library": lib.name,
         "find": {"seconds": round(find_seconds), "steps": found["steps"],
-                 "searched_path": found["searched_path"], "papers": found["papers"], "lists": find_lists},
-        "ask": {"seconds": round(ask_seconds), **answer},
+                 "searched_path": found["searched_path"], "papers": found["papers"], "lists": lists},
+        "ask": ask,
     }, indent=1, ensure_ascii=False) + "\n", encoding="utf-8")
     print(f"wrote {TRACE.relative_to(ROOT)}")
 
@@ -393,8 +399,9 @@ def evaluation() -> None:
 def main() -> None:
     parser = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     parser.add_argument("--trace", metavar="QUESTION", help="re-run the example query and record its output")
+    parser.add_argument("--trace-find", action="store_true", help="record only the Find papers half again")
     args = parser.parse_args()
-    if args.trace:
+    if args.trace or args.trace_find:
         record_trace(args.trace)
     architecture()
     query_trace()

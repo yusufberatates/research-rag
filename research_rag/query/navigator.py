@@ -23,18 +23,24 @@ from research_rag.library import Library, list_libraries, paper_count
 from research_rag.llm import ensure_available, generate
 from research_rag.paper_ids import title_key
 
+from .bm25_index import get_bm25
 from .query_engine import (
     TOP_K,
-    _bm25_augment,
+    _RRF_K,
     _condense_question,
-    _flat_retrieve,
     _paper_url,
-    _rrf_merge,
     _MIN_RELEVANCE_SCORE,
 )
 
 _OPTION_DESC_CHARS = 260
 _MIN_ROUTED_PAPERS = 3
+
+# How much each search counts in the ranking of ``find_papers``. Chosen with the
+# experiment in evaluation/: the tree and the keywords help only as half votes.
+_SEARCH_WEIGHTS = {"vector": 1.0, "tree": 0.5, "bm25": 0.5}
+# Long papers fill many of the best chunks, so look at enough of them to find
+# ``top_k`` different papers.
+_CHUNKS_PER_SEARCH = 400
 
 _embed_cache: dict[str, list[float]] = {}
 
@@ -175,7 +181,9 @@ def _path_filters(path: list[str]) -> MetadataFilters:
     ])
 
 
-def routed_retrieve(request: str, path: list[str]) -> tuple[list, list[str]]:
+def routed_retrieve(
+    request: str, path: list[str], chunks: int = TOP_K * 2
+) -> tuple[list, list[str]]:
     """Retrieve inside the chosen branch, widening one level at a time while
     it yields fewer than ``_MIN_ROUTED_PAPERS`` distinct papers."""
     index = get_index()
@@ -185,7 +193,7 @@ def routed_retrieve(request: str, path: list[str]) -> tuple[list, list[str]]:
         used = path[:depth]
         try:
             nodes = index.as_retriever(
-                similarity_top_k=TOP_K * 2, filters=_path_filters(used)
+                similarity_top_k=chunks, filters=_path_filters(used)
             ).retrieve(request)
         except Exception:
             nodes = []
@@ -194,16 +202,61 @@ def routed_retrieve(request: str, path: list[str]) -> tuple[list, list[str]]:
     return nodes, used
 
 
-def _papers_from_nodes(nodes: list, limit: int) -> list[dict]:
+def _paper_key(node) -> str | None:
+    meta = node.node.metadata
+    return title_key(meta.get("title")) or meta.get("paper_id")  # two copies of a paper list once
+
+
+def _best_per_paper(nodes: list, limit: int) -> list:
+    """The first (best) chunk of each of the first ``limit`` papers."""
+    best: dict[str, object] = {}
+    for n in nodes:
+        if n.node.metadata.get("paper_id"):
+            best.setdefault(_paper_key(n), n)
+    return list(best.values())[:limit]
+
+
+def _search(request: str, path: list[str], limit: int) -> tuple[dict[str, list], list[str]]:
+    """Run the three searches. Each returns one chunk per paper, best first.
+    Also returns the branch the tree search ended up using."""
+    index = get_index()
+    vector = index.as_retriever(similarity_top_k=_CHUNKS_PER_SEARCH).retrieve(request)
+    tree, used = routed_retrieve(request, path, _CHUNKS_PER_SEARCH) if path else ([], [])
+
+    by_id: dict[str, object] = {}
+    for n in vector:
+        by_id.setdefault(n.node.metadata.get("paper_id"), n)
+    bm25 = []
+    for pid in get_bm25().search([request], top_k=limit * 2):  # spare ones for second copies
+        if pid not in by_id:
+            found = index.as_retriever(similarity_top_k=1, filters=MetadataFilters(
+                filters=[ExactMatchFilter(key="paper_id", value=pid)])).retrieve(request)
+            if not found:
+                continue  # not indexed yet
+            by_id[pid] = found[0]
+        bm25.append(by_id[pid])
+    lists = {"tree": tree, "vector": vector, "bm25": bm25}
+    return {name: _best_per_paper(nodes, limit) for name, nodes in lists.items()}, used
+
+
+def _merge_papers(lists: dict[str, list], limit: int) -> list:
+    """Weighted reciprocal rank fusion, counted per paper. Per chunk, one long
+    paper could take most of the places."""
+    scores: dict[str, float] = {}
+    best: dict[str, object] = {}
+    for name in _SEARCH_WEIGHTS:  # vector first: it decides ties
+        for rank, n in enumerate(lists[name]):
+            key = _paper_key(n)
+            scores[key] = scores.get(key, 0.0) + _SEARCH_WEIGHTS[name] / (_RRF_K + rank + 1)
+            best.setdefault(key, n)
+    return [best[k] for k in sorted(scores, key=lambda k: scores[k], reverse=True)[:limit]]
+
+
+def _papers_from_nodes(nodes: list) -> list[dict]:
     papers: list[dict] = []
-    seen: set[str] = set()
     for n in nodes:
         meta = n.node.metadata
-        pid = meta.get("paper_id")
-        key = title_key(meta.get("title")) or pid  # two copies of a paper list once
-        if not pid or key in seen:
-            continue
-        seen.add(key)
+        pid = meta["paper_id"]
         papers.append({
             "paper_id": pid,
             "title": meta.get("title", "Unknown"),
@@ -214,8 +267,6 @@ def _papers_from_nodes(nodes: list, limit: int) -> list[dict]:
             "score": n.score,
             "snippet": n.node.get_content()[:400].strip().replace("\n", " "),
         })
-        if len(papers) >= limit:
-            break
     return papers
 
 
@@ -224,7 +275,8 @@ def find_papers(
     top_k: int = 8,
     history: list[tuple[str, str]] | None = None,
 ) -> dict:
-    """Find papers for ``request`` in the ACTIVE library by descending its tree.
+    """Find papers for ``request`` in the ACTIVE library: vector search over all
+    papers, helped by the branch the model picks in the tree and by keywords.
 
     Returns {"request", "steps", "searched_path", "papers", "note"}.
     """
@@ -234,11 +286,8 @@ def find_papers(
     steps = descend(request)
     path = [s["name"] for s in steps]
 
-    routed, used = routed_retrieve(request, path) if path else ([], [])
-    flat = _flat_retrieve(request)
-    covered = {n.node.metadata.get("paper_id") for n in routed + flat}
-    bm25 = _bm25_augment([request], covered)
-    merged = _rrf_merge([routed, flat, bm25], top_k * 4)
+    lists, used = _search(request, path, top_k)
+    merged = _merge_papers(lists, top_k)
 
     scores = [n.score for n in merged if n.score is not None]
     note = None
@@ -250,6 +299,6 @@ def find_papers(
         "request": request,
         "steps": steps,
         "searched_path": used,
-        "papers": _papers_from_nodes(merged, top_k),
+        "papers": _papers_from_nodes(merged),
         "note": note,
     }

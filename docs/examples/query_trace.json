@@ -3,7 +3,7 @@
  "model": "qwen2.5:7b",
  "library": "Quantum Radar & Sensing",
  "find": {
-  "seconds": 45,
+  "seconds": 56,
   "steps": [
    {
     "level": "main research field",
@@ -31,18 +31,60 @@
   ],
   "papers": [
    {
-    "paper_id": "arxiv_1310.7323v3",
-    "title": "Electromagnetically induced transparency and Autler-Townes splitting in superconducting flux quantum circuits",
-    "authors": "Hui-Chen Sun, Yu-xi Liu, J. Q. You, E. Il'ichev, Franco Nori",
-    "year": 2013,
+    "paper_id": "s2_41316ba91015b955e3c390c9291387c6363ed791",
+    "title": "Broadband Rydberg Atom-Based Electric-Field Probe: From Self-Calibrated Measurements to Sub-Wavelength Imaging",
+    "authors": "C. Holloway, J. Gordon, S. Jefferts, A. Schwarzkopf, D. Anderson, Stephanie A. Miller, N. Thaicharoen, G. Raithel",
+    "year": 2014,
     "path": [
      "rydberg_atomic_receivers",
      "quantum_dynamics",
-     "superconducting_circuits"
+     "general"
     ],
-    "url": "https://arxiv.org/abs/1310.7323",
-    "score": 0.652924484840668,
-    "on_topic": false
+    "url": "https://www.semanticscholar.org/paper/41316ba91015b955e3c390c9291387c6363ed791",
+    "score": 0.8193058582251032,
+    "on_topic": true
+   },
+   {
+    "paper_id": "arxiv_2401.01663v1",
+    "title": "RF E-field enhanced sensing based on Rydberg-atom-based superheterodyne receiver",
+    "authors": "Wenguang Yang, Minyong Jing, Hao Zhang, Linjie Zhang, Liantuan Xiao, Suotang Jia",
+    "year": 2024,
+    "path": [
+     "rydberg_atomic_receivers",
+     "quantum_dynamics",
+     "general"
+    ],
+    "url": "https://arxiv.org/abs/2401.01663",
+    "score": 0.818918400660948,
+    "on_topic": true
+   },
+   {
+    "paper_id": "s2_5d4d1ca1c3de2b0e36e9798dc7a5ff6b055ba2b9",
+    "title": "Highly Sensitive Measurement of a Megahertz rf Electric Field with a Rydberg-Atom Sensor",
+    "authors": "Bang Liu, Li-Hua Zhang, Zongkai Liu, Zhengli Zhang, Zhi-Han Zhu, Wei Gao, Guangtao Guo, D. Ding, B. Shi",
+    "year": 2022,
+    "path": [
+     "rydberg_atomic_receivers",
+     "quantum_dynamics",
+     "general"
+    ],
+    "url": "https://www.semanticscholar.org/paper/5d4d1ca1c3de2b0e36e9798dc7a5ff6b055ba2b9",
+    "score": 0.8173166043164152,
+    "on_topic": true
+   },
+   {
+    "paper_id": "s2_e15070ffe9d12704dd56af1f68d7e5b3a520e65b",
+    "title": "Broadband Rydberg Atom-Based Electric-Field Probe for SI-Traceable, Self-Calibrated Measurements",
+    "authors": "C. Holloway, J. Gordon, S. Jefferts, A. Schwarzkopf, D. Anderson, Stephanie A. Miller, N. Thaicharoen, G. Raithel",
+    "year": 2014,
+    "path": [
+     "rydberg_atomic_receivers",
+     "quantum_dynamics",
+     "general"
+    ],
+    "url": "https://www.semanticscholar.org/paper/e15070ffe9d12704dd56af1f68d7e5b3a520e65b",
+    "score": 0.8154617950802004,
+    "on_topic": true
    },
    {
     "paper_id": "s2_cb04286b06a766cfe4c89c0a276418e69bf5cbdf",
@@ -59,87 +101,45 @@
     "on_topic": true
    },
    {
-    "paper_id": "s2_b7379be9fd20d66e0749a38f86fe7011ed77d084",
-    "title": "Sub-wavelength imaging and field mapping via electromagnetically induced transparency and Autler-Townes splitting in Rydberg atoms",
-    "authors": "C. Holloway, J. Gordon, A. Schwarzkopf, D. Anderson, Stephanie A. Miller, N. Thaicharoen, G. Raithel",
-    "year": 2014,
-    "path": [
-     "rydberg_atomic_receivers",
-     "imaging_radar_reception",
-     "rydberg_atoms"
-    ],
-    "url": "https://www.semanticscholar.org/paper/b7379be9fd20d66e0749a38f86fe7011ed77d084",
-    "score": 0.7747475865210198,
-    "on_topic": true
-   },
-   {
-    "paper_id": "arxiv_1102.0546v2",
-    "title": "Objectively discerning Autler-Townes Splitting from Electromagnetically Induced Transparency",
-    "authors": "Petr M. Anisimov, Jonathan P. Dowling, Barry C. Sanders",
-    "year": 2011,
-    "path": [
-     "rydberg_atomic_receivers",
-     "quantum_dynamics",
-     "superconducting_circuits"
-    ],
-    "url": "https://arxiv.org/abs/1102.0546",
-    "score": 0.6519251609772783,
-    "on_topic": false
-   },
-   {
-    "paper_id": "s2_41316ba91015b955e3c390c9291387c6363ed791",
-    "title": "Broadband Rydberg Atom-Based Electric-Field Probe: From Self-Calibrated Measurements to Sub-Wavelength Imaging",
-    "authors": "C. Holloway, J. Gordon, S. Jefferts, A. Schwarzkopf, D. Anderson, Stephanie A. Miller, N. Thaicharoen, G. Raithel",
-    "year": 2014,
-    "path": [
-     "rydberg_atomic_receivers",
-     "quantum_dynamics",
-     "general"
-    ],
-    "url": "https://www.semanticscholar.org/paper/41316ba91015b955e3c390c9291387c6363ed791",
-    "score": 0.8193058582251032,
-    "on_topic": true
-   },
-   {
-    "paper_id": "s2_43f2f7fbca4033c35f8772303f783de9ba3ff295",
-    "title": "Coherent control of microwave pulse storage in superconducting circuits.",
-    "authors": "P. M. Leung, B. Sanders",
-    "year": 2012,
-    "path": [
-     "rydberg_atomic_receivers",
-     "quantum_dynamics",
-     "superconducting_circuits"
-    ],
-    "url": "https://www.semanticscholar.org/paper/43f2f7fbca4033c35f8772303f783de9ba3ff295",
-    "score": 0.6478025216110614,
-    "on_topic": false
-   },
-   {
-    "paper_id": "arxiv_2401.01663v1",
-    "title": "RF E-field enhanced sensing based on Rydberg-atom-based superheterodyne receiver",
-    "authors": "Wenguang Yang, Minyong Jing, Hao Zhang, Linjie Zhang, Liantuan Xiao, Suotang Jia",
-    "year": 2024,
-    "path": [
-     "rydberg_atomic_receivers",
-     "quantum_dynamics",
-     "general"
-    ],
-    "url": "https://arxiv.org/abs/2401.01663",
-    "score": 0.8189184006609481,
-    "on_topic": true
-   },
-   {
-    "paper_id": "s2_a6f777c65b918b852f0b56caf30a50ce489f25dc",
-    "title": "Sensitivity comparison of two-photon vs three-photon Rydberg electrometry",
-    "authors": "N. Prajapati, N. Bhusal, A. Rotunno, S. Berweger, M. Simons, Alexandra B. Artusio-Glimpse, Ying Ju Wang, Eric Bottomley, Haoquan Fan, C. Holloway",
+    "paper_id": "s2_636bb4cb4eb36369c47ffe4da6402841a9696b61",
+    "title": "Origins of Rydberg-Atom Electrometer Transient Response and Its Impact on Radio-Frequency Pulse Sensing",
+    "authors": "S. Bohaichuk, D. Booth, K. Nickerson, Harry Tai, J. Shaffer",
     "year": 2022,
     "path": [
      "rydberg_atomic_receivers",
      "quantum_dynamics",
      "general"
     ],
-    "url": "https://www.semanticscholar.org/paper/a6f777c65b918b852f0b56caf30a50ce489f25dc",
-    "score": 0.7394808332648889,
+    "url": "https://www.semanticscholar.org/paper/636bb4cb4eb36369c47ffe4da6402841a9696b61",
+    "score": 0.8131737304367121,
+    "on_topic": true
+   },
+   {
+    "paper_id": "s2_244e00102b39888dc8c83d984c3607b30be33036",
+    "title": "Rydberg Atoms for Radio-Frequency Communications and Sensing: Atomic Receivers for Pulsed RF Field and Phase Detection",
+    "authors": "D. Anderson, R. Sapiro, G. Raithel",
+    "year": 2019,
+    "path": [
+     "rydberg_atomic_receivers",
+     "imaging_radar_reception",
+     "rydberg_atoms"
+    ],
+    "url": "https://www.semanticscholar.org/paper/244e00102b39888dc8c83d984c3607b30be33036",
+    "score": 0.8038110829310823,
+    "on_topic": true
+   },
+   {
+    "paper_id": "s2_475a2e6745a3deea15933496ff90e19c53b355a0",
+    "title": "Assessment of Rydberg atoms for wideband electric field sensing",
+    "authors": "D. H. Meyer, Zachary A. Castillo, K. Cox, P. Kunz",
+    "year": 2019,
+    "path": [
+     "rydberg_atomic_receivers",
+     "squeezed_light_sources",
+     "general"
+    ],
+    "url": "https://www.semanticscholar.org/paper/475a2e6745a3deea15933496ff90e19c53b355a0",
+    "score": 0.8023205602208148,
     "on_topic": true
    }
   ],
@@ -159,51 +159,6 @@
      "title": "Coherent control of microwave pulse storage in superconducting circuits.",
      "field": "rydberg_atomic_receivers",
      "score": 0.648
-    },
-    {
-     "title": "Electromagnetically induced transparency and Autler-Townes splitting in superconducting flux quantum circuits",
-     "field": "rydberg_atomic_receivers",
-     "score": 0.646
-    },
-    {
-     "title": "Coherent control of microwave pulse storage in superconducting circuits.",
-     "field": "rydberg_atomic_receivers",
-     "score": 0.645
-    },
-    {
-     "title": "Electromagnetically induced transparency and Autler-Townes splitting in superconducting flux quantum circuits",
-     "field": "rydberg_atomic_receivers",
-     "score": 0.644
-    },
-    {
-     "title": "Coherent control of microwave pulse storage in superconducting circuits.",
-     "field": "rydberg_atomic_receivers",
-     "score": 0.643
-    },
-    {
-     "title": "Electromagnetically induced transparency and Autler-Townes splitting in superconducting flux quantum circuits",
-     "field": "rydberg_atomic_receivers",
-     "score": 0.642
-    },
-    {
-     "title": "Electromagnetically induced transparency and Autler-Townes splitting in superconducting flux quantum circuits",
-     "field": "rydberg_atomic_receivers",
-     "score": 0.64
-    },
-    {
-     "title": "Electromagnetically induced transparency and Autler-Townes splitting in superconducting flux quantum circuits",
-     "field": "rydberg_atomic_receivers",
-     "score": 0.639
-    },
-    {
-     "title": "Electromagnetically induced transparency and Autler-Townes splitting in superconducting flux quantum circuits",
-     "field": "rydberg_atomic_receivers",
-     "score": 0.638
-    },
-    {
-     "title": "Electromagnetically induced transparency and Autler-Townes splitting in superconducting flux quantum circuits",
-     "field": "rydberg_atomic_receivers",
-     "score": 0.637
     }
    ],
    "flat": [
@@ -226,6 +181,26 @@
      "title": "Highly Sensitive Measurement of a Megahertz rf Electric Field with a Rydberg-Atom Sensor",
      "field": "rydberg_atomic_receivers",
      "score": 0.817
+    },
+    {
+     "title": "Broadband Rydberg Atom-Based Electric-Field Probe for SI-Traceable, Self-Calibrated Measurements",
+     "field": "rydberg_atomic_receivers",
+     "score": 0.815
+    },
+    {
+     "title": "Origins of Rydberg-Atom Electrometer Transient Response and Its Impact on Radio-Frequency Pulse Sensing",
+     "field": "rydberg_atomic_receivers",
+     "score": 0.813
+    },
+    {
+     "title": "Rydberg Atoms for Radio-Frequency Communications and Sensing: Atomic Receivers for Pulsed RF Field and Phase Detection",
+     "field": "rydberg_atomic_receivers",
+     "score": 0.804
+    },
+    {
+     "title": "Assessment of Rydberg atoms for wideband electric field sensing",
+     "field": "rydberg_atomic_receivers",
+     "score": 0.802
     }
    ],
    "bm25": [
@@ -235,81 +210,19 @@
      "score": 0.775
     },
     {
-     "title": "Sub-wavelength imaging and field mapping via electromagnetically induced transparency and Autler-Townes splitting in Rydberg atoms",
-     "field": "rydberg_atomic_receivers",
-     "score": 0.77
-    },
-    {
-     "title": "Sensitivity comparison of two-photon vs three-photon Rydberg electrometry",
-     "field": "rydberg_atomic_receivers",
-     "score": 0.739
-    },
-    {
-     "title": "Sensitivity comparison of two-photon vs three-photon Rydberg electrometry",
-     "field": "rydberg_atomic_receivers",
-     "score": 0.728
-    },
-    {
-     "title": "Simultaneous use of Cs and Rb Rydberg atoms for dipole moment assessment and RF electric field measurements via electromagnetically induced transparency",
-     "field": "rydberg_atomic_receivers",
-     "score": 0.782
-    },
-    {
-     "title": "Simultaneous use of Cs and Rb Rydberg atoms for dipole moment assessment and RF electric field measurements via electromagnetically induced transparency",
-     "field": "rydberg_atomic_receivers",
-     "score": 0.778
-    }
-   ],
-   "merged": [
-    {
-     "title": "Electromagnetically induced transparency and Autler-Townes splitting in superconducting flux quantum circuits",
-     "field": "rydberg_atomic_receivers",
-     "score": 0.653
-    },
-    {
-     "title": "A Self-Calibrated SI-Traceable Rydberg Atom-Based Radio Frequency Electric Field Probe and Measurement Instrument",
-     "field": "rydberg_atomic_receivers",
-     "score": 0.824
-    },
-    {
-     "title": "Sub-wavelength imaging and field mapping via electromagnetically induced transparency and Autler-Townes splitting in Rydberg atoms",
-     "field": "rydberg_atomic_receivers",
-     "score": 0.775
-    },
-    {
-     "title": "Objectively discerning Autler-Townes Splitting from Electromagnetically Induced Transparency",
-     "field": "rydberg_atomic_receivers",
-     "score": 0.652
-    },
-    {
      "title": "Broadband Rydberg Atom-Based Electric-Field Probe: From Self-Calibrated Measurements to Sub-Wavelength Imaging",
      "field": "rydberg_atomic_receivers",
      "score": 0.819
     },
     {
-     "title": "Sub-wavelength imaging and field mapping via electromagnetically induced transparency and Autler-Townes splitting in Rydberg atoms",
-     "field": "rydberg_atomic_receivers",
-     "score": 0.77
-    },
-    {
-     "title": "Coherent control of microwave pulse storage in superconducting circuits.",
-     "field": "rydberg_atomic_receivers",
-     "score": 0.648
-    },
-    {
-     "title": "RF E-field enhanced sensing based on Rydberg-atom-based superheterodyne receiver",
-     "field": "rydberg_atomic_receivers",
-     "score": 0.819
-    },
-    {
      "title": "Sensitivity comparison of two-photon vs three-photon Rydberg electrometry",
      "field": "rydberg_atomic_receivers",
      "score": 0.739
     },
     {
-     "title": "Electromagnetically induced transparency and Autler-Townes splitting in superconducting flux quantum circuits",
+     "title": "Simultaneous use of Cs and Rb Rydberg atoms for dipole moment assessment and RF electric field measurements via electromagnetically induced transparency",
      "field": "rydberg_atomic_receivers",
-     "score": 0.646
+     "score": 0.782
     },
     {
      "title": "Highly Sensitive Measurement of a Megahertz rf Electric Field with a Rydberg-Atom Sensor",
@@ -317,59 +230,19 @@
      "score": 0.817
     },
     {
-     "title": "Sensitivity comparison of two-photon vs three-photon Rydberg electrometry",
+     "title": "Broadband Rydberg Atom-Based Electric-Field Probe for SI-Traceable, Self-Calibrated Measurements",
      "field": "rydberg_atomic_receivers",
-     "score": 0.728
+     "score": 0.815
     },
     {
-     "title": "Coherent control of microwave pulse storage in superconducting circuits.",
+     "title": "RF E-field enhanced sensing based on Rydberg-atom-based superheterodyne receiver",
      "field": "rydberg_atomic_receivers",
-     "score": 0.645
+     "score": 0.819
     },
     {
-     "title": "Simultaneous use of Cs and Rb Rydberg atoms for dipole moment assessment and RF electric field measurements via electromagnetically induced transparency",
+     "title": "A quantum-based power standard: Using Rydberg atoms for a SI-traceable radio-frequency power measurement technique in rectangular waveguides",
      "field": "rydberg_atomic_receivers",
-     "score": 0.782
-    },
-    {
-     "title": "Electromagnetically induced transparency and Autler-Townes splitting in superconducting flux quantum circuits",
-     "field": "rydberg_atomic_receivers",
-     "score": 0.644
-    },
-    {
-     "title": "Simultaneous use of Cs and Rb Rydberg atoms for dipole moment assessment and RF electric field measurements via electromagnetically induced transparency",
-     "field": "rydberg_atomic_receivers",
-     "score": 0.778
-    },
-    {
-     "title": "Coherent control of microwave pulse storage in superconducting circuits.",
-     "field": "rydberg_atomic_receivers",
-     "score": 0.643
-    },
-    {
-     "title": "Electromagnetically induced transparency and Autler-Townes splitting in superconducting flux quantum circuits",
-     "field": "rydberg_atomic_receivers",
-     "score": 0.642
-    },
-    {
-     "title": "Electromagnetically induced transparency and Autler-Townes splitting in superconducting flux quantum circuits",
-     "field": "rydberg_atomic_receivers",
-     "score": 0.64
-    },
-    {
-     "title": "Electromagnetically induced transparency and Autler-Townes splitting in superconducting flux quantum circuits",
-     "field": "rydberg_atomic_receivers",
-     "score": 0.639
-    },
-    {
-     "title": "Electromagnetically induced transparency and Autler-Townes splitting in superconducting flux quantum circuits",
-     "field": "rydberg_atomic_receivers",
-     "score": 0.638
-    },
-    {
-     "title": "Electromagnetically induced transparency and Autler-Townes splitting in superconducting flux quantum circuits",
-     "field": "rydberg_atomic_receivers",
-     "score": 0.637
+     "score": 0.742
     }
    ]
   }

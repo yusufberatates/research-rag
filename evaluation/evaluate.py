@@ -5,6 +5,9 @@
     python evaluation/evaluate.py score NAME=MARKS [NAME=MARKS ...]
                                                  score the marks copied from the sheet, per judge
 
+Add --followup for the second experiment (questions_followup.json), which compares
+Find papers before and after its new ranking.
+
 Working files go to data/evaluation, which is not in the repository: the sheet
 holds abstracts. Use the project's .venv and close the web interface first.
 """
@@ -22,8 +25,9 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(ROOT))
-QUESTIONS = ROOT / "evaluation" / "questions.json"
-RESULTS = ROOT / "evaluation" / "results.json"
+HERE = ROOT / "evaluation"
+QUESTIONS = HERE / "questions.json"
+RESULTS = HERE / "results.json"
 WORK = ROOT / "data" / "evaluation"
 
 K = 8  # papers per list, as in the web interface
@@ -32,8 +36,21 @@ METHODS = {
     "vector": "Vector only",
     "bm25": "Keywords only (BM25)",
     "vector_bm25": "Vector + keywords, no tree",
-    "find": "Find papers (tree + vector + keywords)",
+    "find": "Find papers (tree + vector + keywords)",  # as it was during the experiment
 }
+MAIN = "find"  # the method the others are compared with
+FOLLOWUP_METHODS = {
+    "vector": "Vector only",
+    "no_tree": "New ranking without the tree",
+    "before": "Find papers before",
+    "after": "Find papers after",
+}
+
+
+def use_followup() -> None:
+    global QUESTIONS, RESULTS, WORK, METHODS, MAIN
+    QUESTIONS, RESULTS = HERE / "questions_followup.json", HERE / "results_followup.json"
+    WORK, METHODS, MAIN = WORK / "followup", FOLLOWUP_METHODS, "after"
 
 
 def _load(path: Path) -> dict:
@@ -50,6 +67,17 @@ def fuse(lists: list[list[str]], k: int = K) -> list[str]:
         for rank, pid in enumerate(ids):
             scores[pid] = scores.get(pid, 0.0) + 1.0 / (60 + rank + 1)
     return sorted(scores, key=lambda p: scores[p], reverse=True)[:k]
+
+
+def find_before(question: str, path: list[str]) -> list:
+    """The ranking of Find papers until 2027-01: chunks of the three searches
+    merged with equal weight, then cut to papers. Kept here for comparison."""
+    from research_rag.query import navigator, query_engine as qe
+
+    routed, _ = navigator.routed_retrieve(question, path) if path else ([], [])
+    flat = qe._flat_retrieve(question)
+    covered = {n.node.metadata.get("paper_id") for n in routed + flat}
+    return qe._rrf_merge([routed, flat, qe._bm25_augment([question], covered)], K * 4)
 
 
 def search_all(question: str, records: dict[str, dict]) -> dict:
@@ -76,7 +104,15 @@ def search_all(question: str, records: dict[str, dict]) -> dict:
     start = time.time()
     steps = navigator.descend(question)
     route_seconds = time.time() - start
-    _, branch = navigator.routed_retrieve(question, [s["name"] for s in steps])
+    path = [s["name"] for s in steps]
+    _, branch = navigator.routed_retrieve(question, path)
+    find = chunks_to_papers(find_before(question, path), K)
+    if MAIN == "after":
+        found, _ = navigator._search(question, path, K)
+        lists = {"vector": chunks_to_papers(found["vector"], K),
+                 "no_tree": chunks_to_papers(navigator._merge_papers({**found, "tree": []}, K), K),
+                 "before": find, "after": chunks_to_papers(navigator._merge_papers(found, K), K)}
+        return {"steps": steps, "branch": branch, "route_seconds": round(route_seconds, 1), "lists": lists}
 
     wide = 400  # chunks; enough for 20 different papers
     index = get_index()
@@ -84,13 +120,6 @@ def search_all(question: str, records: dict[str, dict]) -> dict:
     tree = chunks_to_papers(index.as_retriever(
         similarity_top_k=wide, filters=navigator._path_filters(branch)).retrieve(question), K)
     bm25 = distinct(get_bm25().search([question], top_k=40), 20)
-
-    descend = navigator.descend
-    navigator.descend = lambda request: steps
-    try:
-        find = distinct((p["paper_id"] for p in navigator.find_papers(question, top_k=K)["papers"]), K)
-    finally:
-        navigator.descend = descend
     lists = {"tree": tree, "vector": vector[:K], "bm25": bm25[:K],
              "vector_bm25": fuse([vector, bm25]), "find": find}
     empty = [m for m, ids in lists.items() if not ids]
@@ -256,8 +285,8 @@ def score(name: str, marks_file: str) -> dict:
         return round(sum(values) / len(values), 3)
 
     table = {m: {x: mean(per_question[q][m][x] for q in usable) for x in ("precision", "recall", "ndcg")} for m in METHODS}
-    against = {m: interval([per_question[q]["find"]["ndcg"] - per_question[q][m]["ndcg"] for q in usable])
-               for m in METHODS if m != "find"}
+    against = {m: interval([per_question[q][MAIN]["ndcg"] - per_question[q][m]["ndcg"] for q in usable])
+               for m in METHODS if m != MAIN}
 
     # Added after the first scores: Find papers often returns fewer than K papers,
     # which costs it nDCG, so also compare the places every method always fills.
@@ -267,8 +296,8 @@ def score(name: str, marks_file: str) -> dict:
     added_later = {
         "papers_returned": {m: mean(len(runs["questions"][q]["lists"][m]) for q in usable) for m in METHODS},
         "ndcg_top4": {m: mean(top4(q, m) for q in usable) for m in METHODS},
-        "find_minus_method_ndcg_top4_95": {m: interval([top4(q, "find") - top4(q, m) for q in usable])
-                                           for m in METHODS if m != "find"}}
+        f"{MAIN}_minus_method_ndcg_top4_95": {m: interval([top4(q, MAIN) - top4(q, m) for q in usable])
+                                              for m in METHODS if m != MAIN}}
 
     def share(q: str, depth: int) -> float:  # relevant papers that sit under the model's choice
         path = [s["name"] for s in runs["questions"][q]["steps"]][:depth]
@@ -281,17 +310,20 @@ def score(name: str, marks_file: str) -> dict:
     print(f"\n{name}: {len(usable)} questions")
     result = {"questions_scored": len(usable),
               "questions_without_a_relevant_paper": sorted(set(marks) - set(usable)),
-              "methods": table, "find_minus_method_ndcg_95": against, "routing": routing,
+              "methods": table, f"{MAIN}_minus_method_ndcg_95": against, "routing": routing,
               "added_later": added_later,
               "per_question": per_question, "marks": marks}
     for m, label in METHODS.items():
         print(f"{label:40}" + "".join(f"{x} {table[m][x]:.2f}  " for x in table[m]))
-    print(json.dumps({"find minus method, nDCG 95%": against, "routing": routing}, indent=1))
+    print(json.dumps({f"{MAIN} minus method, nDCG 95%": against, "routing": routing}, indent=1))
     return result
 
 
 if __name__ == "__main__":
-    command, *rest = sys.argv[1:] or [""]
+    arguments = [a for a in sys.argv[1:] if a != "--followup"]
+    if len(arguments) < len(sys.argv) - 1:
+        use_followup()
+    command, *rest = arguments or [""]
     if command == "score" and rest and all("=" in r for r in rest):
         score_all(dict(r.split("=", 1) for r in rest))
     elif command in ("run", "sheet") and not rest:

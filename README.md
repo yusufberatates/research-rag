@@ -22,21 +22,21 @@ This is recorded output from the example corpus. The full record is in
 
 The same question went to two separate functions. Each runs its own search:
 
-- **A. Find papers** returns a ranked reading list. Here 5 of its 8 papers are on topic.
+- **A. Find papers** returns a ranked reading list. Here all 8 papers are on topic, as judged
+  by Claude, an AI model. Two of them are versions of the same work.
 - **B. Ask a question** writes an answer from the excerpts it retrieved. Here all 6 of its
   sources are about Rydberg sensors.
 
 So the sources of the answer say nothing about the precision of the paper list, and one
 question measures neither.
 
-![Trace of one question in two parts. A, Find papers: the branch chosen at each level, the best hits of each of the three searches, and the merged list with off-topic papers marked. B, Ask a question: the generated answer beside its numbered sources](docs/images/query_trace.svg)
+![Trace of one question in two parts. A, Find papers: the branch chosen at each level, the best hits of each of the three searches, and the merged list. B, Ask a question: the generated answer beside its numbered sources](docs/images/query_trace.svg)
 
 **What went wrong in A.** The model chose the right main field but the wrong final topic,
-"superconducting circuits". That topic holds three papers and none is about Rydberg sensors:
-two study superconducting circuits and one is general theory. All three entered the merged
-list, one of them in first place. The five relevant papers came from the two searches that
-ignore the tree. They keep a wrong turn from hiding the right papers, but they do not remove
-the wrong ones.
+"superconducting circuits". That topic holds three papers and none is about Rydberg sensors.
+With the earlier ranking all three entered the list, one of them in first place. Now the
+search of the whole corpus counts double, and they no longer make the top 8. The wrong turn
+itself still happens.
 
 **What to check in B.** The route behind the answer was not recorded, so this trace cannot
 show whether it took the same wrong turn. The answer is shown exactly as the model wrote
@@ -47,21 +47,37 @@ there.
 
 ## Does the Topic Tree Help?
 
-Not for ranking papers, in the first experiment. Five searches answered the same 30
-questions, and two judges marked every paper found without being shown which search found it.
-The judges were the author, helped by an AI tool, and Claude, an AI model. No set of marks was
-made by a person alone.
+Not for ranking papers. Two experiments tested it.
 
-![Ranking quality of five searches by two judges: vector only is highest for both, the full Find papers search and the tree alone are lower](docs/images/evaluation.svg)
+**First experiment.** Five searches answered the same 30 questions, and two judges marked
+every paper found without being shown which search found it. The judges were the author, helped
+by an AI tool, and Claude, an AI model. No set of marks was made by a person alone.
 
-- **Plain vector search was best** for both judges, and better than Find papers on 26 of 30
-  questions by the author's marks and 25 of 30 by Claude's.
-- **The chosen branch is too narrow.** The main field the model picks holds about 72% of the
-  relevant papers, the final topic only 27% (author's marks).
-- **Find papers often returns fewer than 8 papers,** which explains part of the gap. In the
-  top 4 places it still ranks below vector search.
+![Ranking quality of five searches by two judges: vector only is highest for both, the old Find papers search and the tree alone are lower](docs/images/evaluation.svg)
 
-The tree remains useful for browsing. The method, limits and all numbers are in
+Plain vector search was best for both judges. The branch the model chose was too narrow: its
+final topic held only 27% of the relevant papers (author's marks).
+
+**The fix.** Find papers now ranks whole papers, lets vector search count double, and always
+fills its 8 places.
+
+**Second experiment.** Old and new were compared on 20 new questions, written before the new
+ranking was built. Claude was the only judge.
+
+| Method | nDCG (1 is perfect) |
+|---|---|
+| New ranking without the tree | 0.89 |
+| **Find papers, new** | **0.87** |
+| Vector only | 0.86 |
+| Find papers, old | 0.63 |
+
+- **The new Find papers is clearly better than the old one:** higher on 16 of 20 questions,
+  lower on 4.
+- **It is not shown to beat plain vector search,** and leaving the tree out did no worse. These
+  differences are too small to tell apart with 20 questions.
+
+The tree remains useful for browsing. Written answers still use the old way of merging and
+have not been evaluated. The method, limits and all numbers are in
 [`evaluation/`](evaluation/README.md).
 
 ## Web Interface

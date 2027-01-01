@@ -65,7 +65,7 @@ def test_formulas_are_written_the_way_streamlit_renders_them():
 
 def test_find_lists_each_paper_once():
     nodes = [chunk("arxiv_1", "One paper with a long enough title"), chunk("s2_1", "One Paper With a Long Enough Title")]
-    assert len(navigator._papers_from_nodes(nodes, 8)) == 1
+    assert len(navigator._best_per_paper(nodes, 8)) == 1
 
 
 def test_paper_urls(lib):
@@ -153,6 +153,26 @@ def test_failed_router_falls_back_to_step_by_step_descent(monkeypatch):
     result = qe.answer_question("q")
     assert result["routing"] == "hierarchical"
     assert result["citations"][0]["number"] == 1
+
+
+def test_find_papers_ranks_papers_not_chunks(monkeypatch):
+    """One long paper used to take most places, and a wrong branch came first."""
+    def nodes(*titles):
+        return [chunk(f"arxiv_{t}", f"Paper {t}") for t in titles]
+
+    class Index:
+        def as_retriever(self, similarity_top_k, filters=None):
+            return type("R", (), {"retrieve": staticmethod(
+                lambda q: nodes("wrong", "wrong", "both") if filters else nodes("long", "long", "long", "both", "third"))})
+
+    monkeypatch.setattr(navigator, "ensure_available", lambda: None)
+    monkeypatch.setattr(navigator, "_MIN_ROUTED_PAPERS", 1)
+    monkeypatch.setattr(navigator, "get_index", Index)
+    monkeypatch.setattr(navigator, "descend", lambda q: [{"name": "optics"}])
+    monkeypatch.setattr(navigator, "get_bm25", lambda: type("B", (), {"search": staticmethod(lambda q, top_k: ["arxiv_third"])}))
+    found = navigator.find_papers("q", top_k=4)
+    assert [p["title"] for p in found["papers"]] == ["Paper both", "Paper third", "Paper long", "Paper wrong"]
+    assert found["searched_path"] == ["optics"]
 
 
 def test_every_model_call_has_a_length_limit(monkeypatch):

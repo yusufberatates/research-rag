@@ -335,11 +335,11 @@ def render_route(result: dict) -> None:
         parts.append(f"{pretty(step['name'])} _({HOW_LABELS.get(step['how'], step['how'])})_")
     st.markdown("Route: " + "  →  ".join(parts))
     # A topic with too few matches is widened to its parent: say so, or the
-    # route claims a narrower search than the one that was run.
+    # route claims a narrower tree search than the one that was run.
     steps, used = result.get("steps", []), result.get("searched_path")
     if steps and used is not None and len(used) < len(steps):
         where = f"all of {pretty(used[-1])}" if used else "the whole library"
-        st.caption(f"Too few papers in {pretty(steps[-1]['name'])}, so {where} was searched.")
+        st.caption(f"Too few papers in {pretty(steps[-1]['name'])}, so the tree search used {where}.")
 
 
 def render_papers(papers: list[dict]) -> None:

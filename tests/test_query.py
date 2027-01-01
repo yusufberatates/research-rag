@@ -60,6 +60,7 @@ def test_answer_text_is_not_mistaken_for_a_reference_list(answer):
 def test_formulas_are_written_the_way_streamlit_renders_them():
     assert qe.with_dollar_math(r"for \( P_F = 10^{-2} \), see (Fig. 2) [1]") == "for $P_F = 10^{-2}$, see (Fig. 2) [1]"
     assert qe.with_dollar_math("\\[\nE = mc^2\n\\]") == "$$E = mc^2$$"
+    assert qe.with_dollar_math(r"as shown \[1, 2\]") == "as shown [1, 2]"
 
 
 def test_find_lists_each_paper_once():

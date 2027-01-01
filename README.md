@@ -106,7 +106,7 @@ graphics card:
 | Correct main field, 33 papers | 25 | 9 |
 | Correct keep/drop decision, 10 papers | 10 | 7 |
 | Time per classification | 16 s | 13 s |
-| Time per written answer | 2–3.5 min | 1.5–2 min |
+| Time per written answer | 2–5.5 min | 1.5–2 min |
 | Memory in use | 5.5 GB | 3.7 GB |
 
 This is a small check with labels set by hand before each run, not a benchmark. Both

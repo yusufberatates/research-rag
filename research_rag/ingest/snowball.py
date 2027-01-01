@@ -71,16 +71,16 @@ def _ingest_candidate(cand_dict: dict, tier: int) -> dict | None:
     return result
 
 
-def _finish_interrupted(nc: NightlyController) -> None:
+def _finish_interrupted(nc: NightlyController) -> list[str]:
     """Complete papers an earlier run downloaded but did not classify. They count
-    as part of the corpus, so the citation loop would never return to them."""
+    as part of the corpus, so the citation loop would never return to them. Returns their ids."""
     pending = []
     for pdf in raw_dir(SNOWBALL_TOPIC).glob("*.pdf"):
         path = extracted_json_path(SNOWBALL_TOPIC, pdf.stem)
         if not path.exists() or not json.loads(path.read_text(encoding="utf-8")).get("field"):
             pending.append(pdf.stem)
     if not pending:
-        return
+        return []
     nc.log(f"Finishing {len(pending)} paper(s) left over from an interrupted run.")
 
     def show(stage: str, done: int, total: int, message: str) -> None:
@@ -94,6 +94,7 @@ def _finish_interrupted(nc: NightlyController) -> None:
             write_json(path, {**json.loads(path.read_text(encoding="utf-8")), "tier": None})
     classify_topic(SNOWBALL_TOPIC, show)
     index_topic(SNOWBALL_TOPIC, show)
+    return pending
 
 
 def _corpus_seed_ids() -> list[str]:
@@ -172,7 +173,10 @@ def snowball(
         )
     try:
         if not dry_run:
-            _finish_interrupted(nc)
+            for paper_id in _finish_interrupted(nc):
+                if paper_id not in queue:  # follow its references too
+                    queue.append(paper_id)
+                    seen.add(paper_id)
         while queue and (unlimited or ingested < max_papers):
             pid = queue.popleft()
             ref = semantic_scholar_client.paper_ref(pid)

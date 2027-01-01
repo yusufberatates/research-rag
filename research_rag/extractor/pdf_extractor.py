@@ -17,7 +17,7 @@ from pathlib import Path
 import fitz  # pymupdf
 
 from research_rag.config import GROBID_ENABLED, OCR_MIN_CHARS_PER_PAGE
-from research_rag.storage import extracted_json_path
+from research_rag.storage import extracted_json_path, write_json
 
 from .ocr_fallback import ocr_page
 
@@ -87,6 +87,5 @@ def extract_paper(pdf_path: Path, topic: str, paper_id: str) -> dict:
         "pdf_path": str(pdf_path),
     }
 
-    out_path = extracted_json_path(topic, paper_id)
-    out_path.write_text(json.dumps(record, indent=2, ensure_ascii=False), encoding="utf-8")
+    write_json(extracted_json_path(topic, paper_id), record)
     return record

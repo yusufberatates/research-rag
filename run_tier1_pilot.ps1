@@ -19,15 +19,24 @@
 param(
     [switch]$Reset,
     [int]$MaxPerQuery = 15,
-    [int]$SnowballCap = 300
+    [int]$SnowballCap = 300,
+    [string]$Log = ""
 )
 
 $ErrorActionPreference = "Continue"
 $env:PYTHONIOENCODING = "utf-8"
-# Unbuffered so python output streams to the console / Tee-Object log line by
-# line instead of sitting in an 8KB block buffer -- otherwise a long run looks
-# "frozen" at the last header even though it is working.
+# Unbuffered so python output streams to the console line by line instead of
+# sitting in an 8KB block buffer -- otherwise a long run looks "frozen".
 $env:PYTHONUNBUFFERED = "1"
+
+# Optional UTF-8 transcript: .\run_tier1_pilot.ps1 -Log usermadelog.txt
+# Start-Transcript writes plain UTF-8, avoiding the UTF-16 wide-char spacing
+# you get from a bare '>' redirect in PowerShell 5.1.
+if ($Log) {
+    Start-Transcript -Path $Log -Encoding utf8 -Append
+    Write-Host "Logging to: $Log"
+}
+
 $py   = Join-Path $PSScriptRoot ".venv\Scripts\python.exe"
 $main = Join-Path $PSScriptRoot "main.py"
 
@@ -92,3 +101,5 @@ Write-Host "=== Snowball top-up to $SnowballCap (nightly: checkpoint/throttle/no
 Write-Host "=== Final stats ===" -ForegroundColor Cyan
 & $py $main pipeline_stats
 & $py $main taxonomy
+
+if ($Log) { Stop-Transcript }

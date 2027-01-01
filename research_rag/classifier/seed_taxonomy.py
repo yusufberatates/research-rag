@@ -159,18 +159,39 @@ TIER_BY_FIELD: dict[str, int] = {
 }
 DEFAULT_TIER = 3
 
+# Relevance-gate wording for this corpus (used by the quantum_radar library;
+# other libraries carry their own scope in data/libraries/<slug>/library.json).
+LEGACY_RELEVANCE_SCOPE = (
+    "You are curating a research corpus on quantum radar, quantum "
+    "illumination, quantum sensing, and the ENABLING technologies they "
+    "depend on -- e.g. parametric amplifiers (JPA/JTWPA), squeezed and "
+    "entangled microwave/optical sources, single-photon and homodyne "
+    "detectors, Rydberg/atomic RF receivers, microwave-optical "
+    "transducers, superconducting circuits, and detection/estimation "
+    "theory."
+)
+LEGACY_OFFTOPIC_EXAMPLES = (
+    "pure mathematics, biology, cosmology, finance, unrelated machine learning"
+)
+
 
 def tier_for_field(field: str) -> int:
-    """Tier (1/2/3) implied by a paper's assigned main field."""
-    return TIER_BY_FIELD.get((field or "").strip().lower(), DEFAULT_TIER)
+    """Tier (1/2/3) implied by a paper's assigned main field, per the active
+    library's tier map."""
+    from research_rag.library import active
+
+    lib = active()
+    return lib.tier_by_field.get((field or "").strip().lower(), lib.default_tier)
 
 
 def seeded_tree() -> dict:
-    """Return a fresh taxonomy dict pre-populated with the seven main fields
-    (each with an empty set of subfields)."""
+    """Return a fresh taxonomy dict pre-populated with the active library's
+    main fields (each with an empty set of subfields)."""
+    from research_rag.library import active
+
     return {
         "fields": {
             name: {"descriptor": descriptor, "subfields": {}}
-            for name, descriptor in SEED_FIELDS.items()
+            for name, descriptor in active().seed_fields.items()
         }
     }

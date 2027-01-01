@@ -1,0 +1,85 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 520" width="1200" height="520" role="img" font-family="'Segoe UI', Helvetica, Arial, sans-serif">
+<title>The Quantum Radar &amp; Sensing corpus</title>
+<defs><marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#666666"/></marker></defs>
+<rect width="1200" height="520" fill="#ffffff"/>
+<text x="24" y="36" font-size="20" fill="#191919" font-weight="600" text-anchor="start">The example corpus: Quantum Radar &amp; Sensing</text>
+<text x="24" y="58" font-size="13" fill="#666666" font-weight="400" text-anchor="start">Classified by the local model with no manual labels. Counts are papers.</text>
+<text x="24" y="116" font-size="32" fill="#191919" font-weight="600" text-anchor="start">537</text>
+<text x="24" y="138" font-size="13" fill="#666666" font-weight="400" text-anchor="start">papers</text>
+<text x="174" y="116" font-size="32" fill="#191919" font-weight="600" text-anchor="start">6,599</text>
+<text x="174" y="138" font-size="13" fill="#666666" font-weight="400" text-anchor="start">pages read</text>
+<text x="324" y="116" font-size="32" fill="#191919" font-weight="600" text-anchor="start">34</text>
+<text x="324" y="138" font-size="13" fill="#666666" font-weight="400" text-anchor="start">subfields</text>
+<text x="474" y="116" font-size="32" fill="#191919" font-weight="600" text-anchor="start">87</text>
+<text x="474" y="138" font-size="13" fill="#666666" font-weight="400" text-anchor="start">leaf topics</text>
+<text x="24" y="190" font-size="15" fill="#191919" font-weight="600" text-anchor="start">Papers per main field</text>
+<path d="M236 206V486" stroke="#d9d9d9"/>
+<text x="226" y="229" font-size="13" fill="#191919" font-weight="400" text-anchor="end">supporting quantum optics</text>
+<path d="M236 214h286.0a4 4 0 0 1 4 4v12a4 4 0 0 1 -4 4h-286.0z" fill="#257de0"/>
+<text x="534.0" y="229" font-size="13" fill="#191919" font-weight="400" text-anchor="start">215</text>
+<text x="226" y="269" font-size="13" fill="#191919" font-weight="400" text-anchor="end">quantum detection theory</text>
+<path d="M236 254h199.67441860465115a4 4 0 0 1 4 4v12a4 4 0 0 1 -4 4h-199.67441860465115z" fill="#257de0"/>
+<text x="447.6744186046511" y="269" font-size="13" fill="#191919" font-weight="400" text-anchor="start">151</text>
+<text x="226" y="309" font-size="13" fill="#191919" font-weight="400" text-anchor="end">microwave quantum radar</text>
+<path d="M236 294h109.30232558139535a4 4 0 0 1 4 4v12a4 4 0 0 1 -4 4h-109.30232558139535z" fill="#257de0"/>
+<text x="357.30232558139534" y="309" font-size="13" fill="#191919" font-weight="400" text-anchor="start">84</text>
+<text x="226" y="349" font-size="13" fill="#191919" font-weight="400" text-anchor="end">rydberg atomic receivers</text>
+<path d="M236 334h68.83720930232558a4 4 0 0 1 4 4v12a4 4 0 0 1 -4 4h-68.83720930232558z" fill="#257de0"/>
+<text x="316.83720930232556" y="349" font-size="13" fill="#191919" font-weight="400" text-anchor="start">54</text>
+<text x="226" y="389" font-size="13" fill="#191919" font-weight="400" text-anchor="end">quantum illumination theory</text>
+<path d="M236 374h40.51162790697674a4 4 0 0 1 4 4v12a4 4 0 0 1 -4 4h-40.51162790697674z" fill="#257de0"/>
+<text x="288.51162790697674" y="389" font-size="13" fill="#191919" font-weight="400" text-anchor="start">33</text>
+<text x="226" y="429" font-size="13" fill="#191919" font-weight="400" text-anchor="end">quantum lidar</text>
+<text x="244.0" y="429" font-size="13" fill="#191919" font-weight="400" text-anchor="start">0</text>
+<text x="226" y="469" font-size="13" fill="#191919" font-weight="400" text-anchor="end">critical assessment literature</text>
+<text x="244.0" y="469" font-size="13" fill="#191919" font-weight="400" text-anchor="start">0</text>
+<text x="640" y="190" font-size="15" fill="#191919" font-weight="600" text-anchor="start">Papers per publication year</text>
+<path d="M672 474.0H1176" stroke="#d9d9d9"/>
+<text x="664" y="478.0" font-size="12" fill="#666666" font-weight="400" text-anchor="end">0</text>
+<path d="M672 409.0H1176" stroke="#d9d9d9"/>
+<text x="664" y="413.0" font-size="12" fill="#666666" font-weight="400" text-anchor="end">10</text>
+<path d="M672 344.0H1176" stroke="#d9d9d9"/>
+<text x="664" y="348.0" font-size="12" fill="#666666" font-weight="400" text-anchor="end">20</text>
+<path d="M672 279.0H1176" stroke="#d9d9d9"/>
+<text x="664" y="283.0" font-size="12" fill="#666666" font-weight="400" text-anchor="end">30</text>
+<path d="M672 214.0H1176" stroke="#d9d9d9"/>
+<text x="664" y="218.0" font-size="12" fill="#666666" font-weight="400" text-anchor="end">40</text>
+<path d="M672.0 474v-3.5a3 3 0 0 1 3 -3h5.4a3 3 0 0 1 3 3v3.5z" fill="#257de0"/>
+<text x="722.4000000000001" y="494" font-size="12" fill="#666666" font-weight="400" text-anchor="middle">1995</text>
+<path d="M729.6 474v-3.5a3 3 0 0 1 3 -3h5.4a3 3 0 0 1 3 3v3.5z" fill="#257de0"/>
+<path d="M758.4 474v-3.5a3 3 0 0 1 3 -3h5.4a3 3 0 0 1 3 3v3.5z" fill="#257de0"/>
+<path d="M772.8 474v-29.5a3 3 0 0 1 3 -3h5.4a3 3 0 0 1 3 3v29.5z" fill="#257de0"/>
+<path d="M787.2 474v-42.5a3 3 0 0 1 3 -3h5.4a3 3 0 0 1 3 3v42.5z" fill="#257de0"/>
+<text x="794.4000000000001" y="494" font-size="12" fill="#666666" font-weight="400" text-anchor="middle">2000</text>
+<path d="M801.6 474v-29.5a3 3 0 0 1 3 -3h5.4a3 3 0 0 1 3 3v29.5z" fill="#257de0"/>
+<path d="M816.0 474v-55.5a3 3 0 0 1 3 -3h5.4a3 3 0 0 1 3 3v55.5z" fill="#257de0"/>
+<path d="M830.4 474v-42.5a3 3 0 0 1 3 -3h5.4a3 3 0 0 1 3 3v42.5z" fill="#257de0"/>
+<path d="M844.8 474v-68.5a3 3 0 0 1 3 -3h5.4a3 3 0 0 1 3 3v68.5z" fill="#257de0"/>
+<path d="M859.2 474v-55.5a3 3 0 0 1 3 -3h5.4a3 3 0 0 1 3 3v55.5z" fill="#257de0"/>
+<text x="866.4000000000001" y="494" font-size="12" fill="#666666" font-weight="400" text-anchor="middle">2005</text>
+<path d="M873.6 474v-88.0a3 3 0 0 1 3 -3h5.4a3 3 0 0 1 3 3v88.0z" fill="#257de0"/>
+<path d="M888.0 474v-101.0a3 3 0 0 1 3 -3h5.4a3 3 0 0 1 3 3v101.0z" fill="#257de0"/>
+<path d="M902.4 474v-127.0a3 3 0 0 1 3 -3h5.4a3 3 0 0 1 3 3v127.0z" fill="#257de0"/>
+<path d="M916.8 474v-166.0a3 3 0 0 1 3 -3h5.4a3 3 0 0 1 3 3v166.0z" fill="#257de0"/>
+<path d="M931.2 474v-140.0a3 3 0 0 1 3 -3h5.4a3 3 0 0 1 3 3v140.0z" fill="#257de0"/>
+<text x="938.4000000000001" y="494" font-size="12" fill="#666666" font-weight="400" text-anchor="middle">2010</text>
+<path d="M945.6 474v-211.5a3 3 0 0 1 3 -3h5.4a3 3 0 0 1 3 3v211.5z" fill="#257de0"/>
+<path d="M960.0 474v-179.0a3 3 0 0 1 3 -3h5.4a3 3 0 0 1 3 3v179.0z" fill="#257de0"/>
+<path d="M974.4 474v-211.5a3 3 0 0 1 3 -3h5.4a3 3 0 0 1 3 3v211.5z" fill="#257de0"/>
+<path d="M988.8 474v-153.0a3 3 0 0 1 3 -3h5.4a3 3 0 0 1 3 3v153.0z" fill="#257de0"/>
+<path d="M1003.2 474v-133.5a3 3 0 0 1 3 -3h5.4a3 3 0 0 1 3 3v133.5z" fill="#257de0"/>
+<text x="1010.4000000000001" y="494" font-size="12" fill="#666666" font-weight="400" text-anchor="middle">2015</text>
+<path d="M1017.6 474v-114.0a3 3 0 0 1 3 -3h5.4a3 3 0 0 1 3 3v114.0z" fill="#257de0"/>
+<path d="M1032.0 474v-127.0a3 3 0 0 1 3 -3h5.4a3 3 0 0 1 3 3v127.0z" fill="#257de0"/>
+<path d="M1046.4 474v-179.0a3 3 0 0 1 3 -3h5.4a3 3 0 0 1 3 3v179.0z" fill="#257de0"/>
+<path d="M1060.8 474v-224.5a3 3 0 0 1 3 -3h5.4a3 3 0 0 1 3 3v224.5z" fill="#257de0"/>
+<path d="M1075.2 474v-237.5a3 3 0 0 1 3 -3h5.4a3 3 0 0 1 3 3v237.5z" fill="#257de0"/>
+<text x="1082.4" y="494" font-size="12" fill="#666666" font-weight="400" text-anchor="middle">2020</text>
+<path d="M1089.6 474v-192.0a3 3 0 0 1 3 -3h5.4a3 3 0 0 1 3 3v192.0z" fill="#257de0"/>
+<path d="M1104.0 474v-159.5a3 3 0 0 1 3 -3h5.4a3 3 0 0 1 3 3v159.5z" fill="#257de0"/>
+<path d="M1118.4 474v-75.0a3 3 0 0 1 3 -3h5.4a3 3 0 0 1 3 3v75.0z" fill="#257de0"/>
+<path d="M1132.8 474v-133.5a3 3 0 0 1 3 -3h5.4a3 3 0 0 1 3 3v133.5z" fill="#257de0"/>
+<path d="M1147.2 474v-88.0a3 3 0 0 1 3 -3h5.4a3 3 0 0 1 3 3v88.0z" fill="#257de0"/>
+<text x="1154.4" y="494" font-size="12" fill="#666666" font-weight="400" text-anchor="middle">2025</text>
+<path d="M1161.6 474v-23.0a3 3 0 0 1 3 -3h5.4a3 3 0 0 1 3 3v23.0z" fill="#257de0"/>
+</svg>

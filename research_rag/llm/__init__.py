@@ -1,3 +1,3 @@
-from .ollama_client import generate
+from .ollama_client import OllamaUnavailable, ensure_available, generate
 
-__all__ = ["generate"]
+__all__ = ["OllamaUnavailable", "ensure_available", "generate"]

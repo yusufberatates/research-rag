@@ -32,8 +32,14 @@ def _reexec_in_venv() -> None:
         return
     import subprocess
 
-    completed = subprocess.run([str(venv_py), str(Path(__file__).resolve()), *sys.argv[1:]])
-    raise SystemExit(completed.returncode)
+    child = subprocess.Popen([str(venv_py), str(Path(__file__).resolve()), *sys.argv[1:]])
+    # Ctrl+C reaches the child too. Keep waiting for it: subprocess.run() would
+    # kill it 0.25s later, before a long snowball run can save its checkpoint.
+    while True:
+        try:
+            raise SystemExit(child.wait())
+        except KeyboardInterrupt:
+            continue
 
 
 _reexec_in_venv()

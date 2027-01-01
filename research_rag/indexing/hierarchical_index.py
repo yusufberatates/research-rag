@@ -9,13 +9,17 @@ giving field -> subfield -> chunk routing.
 """
 from __future__ import annotations
 
+import json
+
 from llama_index.core import Document, Settings, StorageContext, VectorStoreIndex
 from llama_index.core.node_parser import SentenceSplitter, SentenceWindowNodeParser
+from qdrant_client import models
 
 from research_rag.config import INDEX_MODE
+from research_rag.library import active
 
 from .embeddings import get_embedding_model
-from .vector_store import get_vector_store
+from .vector_store import get_qdrant_client, get_vector_store
 
 Settings.embed_model = get_embedding_model()
 
@@ -27,22 +31,86 @@ if INDEX_MODE == "sentence_window":
 else:
     Settings.node_parser = SentenceSplitter(chunk_size=800, chunk_overlap=100)
 
-_index: VectorStoreIndex | None = None
+# Metadata is embedded with every chunk and must fit inside it, so the author
+# list of a large collaboration (hundreds of names) is shortened.
+_MAX_AUTHORS = 20
+
+# One index per Qdrant collection (i.e. per library).
+_indexes: dict[str, VectorStoreIndex] = {}
 
 
 def load_or_create_index() -> VectorStoreIndex:
-    global _index
-    if _index is None:
+    collection = active().collection
+    if collection not in _indexes:
         storage_context = StorageContext.from_defaults(vector_store=get_vector_store())
-        _index = VectorStoreIndex.from_vector_store(
+        _indexes[collection] = VectorStoreIndex.from_vector_store(
             vector_store=storage_context.vector_store,
             embed_model=Settings.embed_model,
         )
-    return _index
+    return _indexes[collection]
 
 
 def get_index() -> VectorStoreIndex:
     return load_or_create_index()
+
+
+def _author_string(authors: list[str] | None) -> str:
+    authors = authors or []
+    shown = ", ".join(authors[:_MAX_AUTHORS])
+    return f"{shown}, et al." if len(authors) > _MAX_AUTHORS else shown
+
+
+def indexed_paths() -> dict[str, set[tuple]]:
+    """paper_id -> the (field, subfield, subsubfield) paths its chunks carry in
+    the active library's collection. Empty if nothing was indexed yet."""
+    client, collection = get_qdrant_client(), active().collection
+    paths: dict[str, set[tuple]] = {}
+    if not client.collection_exists(collection):
+        return paths
+    keys = ["paper_id", "field", "subfield", "subsubfield"]
+    offset = None
+    while True:
+        points, offset = client.scroll(
+            collection, limit=1000, offset=offset, with_payload=keys, with_vectors=False
+        )
+        for p in points:
+            payload = p.payload or {}
+            if payload.get("paper_id"):
+                paths.setdefault(payload["paper_id"], set()).add(
+                    tuple(payload.get(k) for k in keys[1:])
+                )
+        if offset is None:
+            return paths
+
+
+def retag_paper(record: dict, field: str, subfield: str, subsubfield: str) -> int:
+    """Move an indexed paper to another taxonomy path by rewriting its chunks'
+    metadata, without embedding anything again. Returns the number of chunks
+    changed (0 if the paper is not indexed)."""
+    client, collection = get_qdrant_client(), active().collection
+    if not client.collection_exists(collection):
+        return 0
+    tags = {
+        "field": field, "subfield": subfield, "subsubfield": subsubfield,
+        "tier": record.get("tier"),
+    }
+    points, _ = client.scroll(
+        collection, limit=100_000, with_payload=["_node_content"], with_vectors=False,
+        scroll_filter=models.Filter(must=[models.FieldCondition(
+            key="paper_id", match=models.MatchValue(value=record["paper_id"])
+        )]),
+    )
+    for p in points:
+        payload = dict(tags)
+        # llama-index restores a node's metadata from this JSON copy, not from
+        # the filterable keys above, so both have to change.
+        content = (p.payload or {}).get("_node_content")
+        if content:
+            node = json.loads(content)
+            node.setdefault("metadata", {}).update(tags)
+            payload["_node_content"] = json.dumps(node)
+        client.set_payload(collection, payload=payload, points=[p.id])
+    return len(points)
 
 
 def add_paper_to_index(
@@ -64,7 +132,7 @@ def add_paper_to_index(
     metadata = {
         "paper_id": paper_id,
         "title": extracted_record.get("title", ""),
-        "authors": ", ".join(extracted_record.get("authors") or []),
+        "authors": _author_string(extracted_record.get("authors")),
         "year": extracted_record.get("year"),
         "topic": extracted_record.get("topic", ""),
         "field": field,

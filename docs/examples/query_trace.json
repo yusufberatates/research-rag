@@ -1,0 +1,425 @@
+{
+ "question": "What advantage does quantum illumination provide over classical illumination for target detection?",
+ "model": "phi4-mini",
+ "library": "Quantum Radar & Sensing",
+ "find": {
+  "seconds": 38,
+  "steps": [
+   {
+    "level": "main research field",
+    "name": "quantum_illumination_theory",
+    "how": "llm",
+    "options": 5
+   },
+   {
+    "level": "subfield",
+    "name": "quantum_illumination",
+    "how": "llm",
+    "options": 3
+   },
+   {
+    "level": "specific topic",
+    "name": "squeezed_light_sources",
+    "how": "llm",
+    "options": 2
+   }
+  ],
+  "searched_path": [
+   "quantum_illumination_theory",
+   "quantum_illumination"
+  ],
+  "papers": [
+   {
+    "paper_id": "s2_3dbe858f6c6fd16243cf655da8daf641f14f312e",
+    "title": "Detecting a Target With Quantum Entanglement",
+    "authors": "Giacomo Sorelli, N. Treps, F. Grosshans, F. Boust",
+    "year": 2020,
+    "path": [
+     "quantum_illumination_theory",
+     "quantum_illumination",
+     "general"
+    ],
+    "url": "https://www.semanticscholar.org/paper/3dbe858f6c6fd16243cf655da8daf641f14f312e",
+    "score": 0.8046218619132682
+   },
+   {
+    "paper_id": "s2_a5bd8a5baaadd6c523707bcc199f183af30355a3",
+    "title": "Experimental Quantum Target Detection Approaching the Fundamental Helstrom Limit.",
+    "authors": "Feixiang Xu, Xiao-Ming Zhang, Liang Xu, Tao Jiang, M. Yung, Lijian Zhang",
+    "year": 2021,
+    "path": [
+     "quantum_illumination_theory",
+     "quantum_illumination",
+     "general"
+    ],
+    "url": "https://www.semanticscholar.org/paper/a5bd8a5baaadd6c523707bcc199f183af30355a3",
+    "score": 0.7923205992836035
+   },
+   {
+    "paper_id": "arxiv_2310.07198v1",
+    "title": "Advances in Quantum Radar and Quantum LiDAR",
+    "authors": "Ricardo Gallego Torrome, Shabir Barzanjeh",
+    "year": 2023,
+    "path": [
+     "quantum_illumination_theory",
+     "quantum_illumination",
+     "general"
+    ],
+    "url": "https://arxiv.org/abs/2310.07198",
+    "score": 0.7862950215321766
+   },
+   {
+    "paper_id": "s2_2cb844a1a1476645bce64da04740fb2105cfbd70",
+    "title": "The Quantum Illumination Story",
+    "authors": "J. Shapiro",
+    "year": 2019,
+    "path": [
+     "quantum_illumination_theory",
+     "quantum_illumination",
+     "general"
+    ],
+    "url": "https://www.semanticscholar.org/paper/2cb844a1a1476645bce64da04740fb2105cfbd70",
+    "score": 0.7479293531163456
+   },
+   {
+    "paper_id": "arxiv_0902.0986v1",
+    "title": "Quantum illumination versus coherent-state target detection",
+    "authors": "Jeffrey H. Shapiro, Seth Lloyd",
+    "year": 2009,
+    "path": [
+     "quantum_illumination_theory",
+     "quantum_illumination",
+     "general"
+    ],
+    "url": "https://arxiv.org/abs/0902.0986",
+    "score": 0.7754736900748123
+   },
+   {
+    "paper_id": "s2_3c37811f81d1449b1749a96133085b81f3caa0fd",
+    "title": "Imaging through noise with quantum illumination",
+    "authors": "T. Gregory, P. Moreau, E. Toninelli, M. Padgett",
+    "year": 2019,
+    "path": [
+     "quantum_illumination_theory",
+     "quantum_illumination",
+     "general"
+    ],
+    "url": "https://www.semanticscholar.org/paper/3c37811f81d1449b1749a96133085b81f3caa0fd",
+    "score": 0.7849008527856463
+   },
+   {
+    "paper_id": "arxiv_2303.18206v1",
+    "title": "Microwave quantum illumination with correlation-to-displacement conversion",
+    "authors": "Jacopo Angeletti, Haowei Shi, Theerthagiri Lakshmanan, David Vitali, Quntao Zhuang",
+    "year": 2023,
+    "path": [
+     "microwave_quantum_radar",
+     "microwave_electrodynamics",
+     "microwave_quantum_illumination"
+    ],
+    "url": "https://arxiv.org/abs/2303.18206",
+    "score": 0.7254722606353419
+   },
+   {
+    "paper_id": "arxiv_2201.02474v2",
+    "title": "Noiseless linear amplification in quantum target detection using Gaussian states",
+    "authors": "Athena Karsa, Masoud Ghalaii, Stefano Pirandola",
+    "year": 2022,
+    "path": [
+     "quantum_illumination_theory",
+     "quantum_illumination",
+     "general"
+    ],
+    "url": "https://arxiv.org/abs/2201.02474",
+    "score": 0.784224896366674
+   }
+  ],
+  "lists": {
+   "routed": [
+    {
+     "title": "Detecting a Target With Quantum Entanglement",
+     "field": "quantum_illumination_theory",
+     "score": 0.805
+    },
+    {
+     "title": "Experimental Quantum Target Detection Approaching the Fundamental Helstrom Limit.",
+     "field": "quantum_illumination_theory",
+     "score": 0.792
+    },
+    {
+     "title": "Experimental Quantum Target Detection Approaching the Fundamental Helstrom Limit",
+     "field": "quantum_illumination_theory",
+     "score": 0.788
+    },
+    {
+     "title": "Advances in Quantum Radar and Quantum LiDAR",
+     "field": "quantum_illumination_theory",
+     "score": 0.786
+    },
+    {
+     "title": "Imaging through noise with quantum illumination",
+     "field": "quantum_illumination_theory",
+     "score": 0.785
+    },
+    {
+     "title": "Noiseless linear amplification in quantum target detection using Gaussian states",
+     "field": "quantum_illumination_theory",
+     "score": 0.784
+    },
+    {
+     "title": "Imaging through noise with quantum illumination",
+     "field": "quantum_illumination_theory",
+     "score": 0.783
+    },
+    {
+     "title": "Quantum illumination via quantum-enhanced sensing",
+     "field": "quantum_illumination_theory",
+     "score": 0.782
+    },
+    {
+     "title": "Imaging through noise with quantum illumination",
+     "field": "quantum_illumination_theory",
+     "score": 0.78
+    },
+    {
+     "title": "Experimental Quantum Target Detection Approaching the Fundamental Helstrom Limit",
+     "field": "quantum_illumination_theory",
+     "score": 0.779
+    },
+    {
+     "title": "Quantum illumination via quantum-enhanced sensing",
+     "field": "quantum_illumination_theory",
+     "score": 0.778
+    },
+    {
+     "title": "Detecting a Target With Quantum Entanglement",
+     "field": "quantum_illumination_theory",
+     "score": 0.778
+    }
+   ],
+   "flat": [
+    {
+     "title": "Detecting a Target With Quantum Entanglement",
+     "field": "quantum_illumination_theory",
+     "score": 0.805
+    },
+    {
+     "title": "Experimental Quantum Target Detection Approaching the Fundamental Helstrom Limit.",
+     "field": "quantum_illumination_theory",
+     "score": 0.792
+    },
+    {
+     "title": "Experimental Quantum Target Detection Approaching the Fundamental Helstrom Limit",
+     "field": "quantum_illumination_theory",
+     "score": 0.788
+    },
+    {
+     "title": "Advances in Quantum Radar and Quantum LiDAR",
+     "field": "quantum_illumination_theory",
+     "score": 0.786
+    }
+   ],
+   "bm25": [
+    {
+     "title": "The Quantum Illumination Story",
+     "field": "quantum_illumination_theory",
+     "score": 0.748
+    },
+    {
+     "title": "The Quantum Illumination Story",
+     "field": "quantum_illumination_theory",
+     "score": 0.742
+    },
+    {
+     "title": "Quantum illumination versus coherent-state target detection",
+     "field": "quantum_illumination_theory",
+     "score": 0.775
+    },
+    {
+     "title": "Quantum illumination versus coherent-state target detection",
+     "field": "quantum_illumination_theory",
+     "score": 0.767
+    },
+    {
+     "title": "Microwave quantum illumination with correlation-to-displacement conversion",
+     "field": "microwave_quantum_radar",
+     "score": 0.725
+    },
+    {
+     "title": "Microwave quantum illumination with correlation-to-displacement conversion",
+     "field": "microwave_quantum_radar",
+     "score": 0.717
+    }
+   ],
+   "merged": [
+    {
+     "title": "Detecting a Target With Quantum Entanglement",
+     "field": "quantum_illumination_theory",
+     "score": 0.805
+    },
+    {
+     "title": "Experimental Quantum Target Detection Approaching the Fundamental Helstrom Limit.",
+     "field": "quantum_illumination_theory",
+     "score": 0.792
+    },
+    {
+     "title": "Experimental Quantum Target Detection Approaching the Fundamental Helstrom Limit",
+     "field": "quantum_illumination_theory",
+     "score": 0.788
+    },
+    {
+     "title": "Advances in Quantum Radar and Quantum LiDAR",
+     "field": "quantum_illumination_theory",
+     "score": 0.786
+    },
+    {
+     "title": "The Quantum Illumination Story",
+     "field": "quantum_illumination_theory",
+     "score": 0.748
+    },
+    {
+     "title": "The Quantum Illumination Story",
+     "field": "quantum_illumination_theory",
+     "score": 0.742
+    },
+    {
+     "title": "Quantum illumination versus coherent-state target detection",
+     "field": "quantum_illumination_theory",
+     "score": 0.775
+    },
+    {
+     "title": "Quantum illumination versus coherent-state target detection",
+     "field": "quantum_illumination_theory",
+     "score": 0.767
+    },
+    {
+     "title": "Imaging through noise with quantum illumination",
+     "field": "quantum_illumination_theory",
+     "score": 0.785
+    },
+    {
+     "title": "Microwave quantum illumination with correlation-to-displacement conversion",
+     "field": "microwave_quantum_radar",
+     "score": 0.725
+    },
+    {
+     "title": "Noiseless linear amplification in quantum target detection using Gaussian states",
+     "field": "quantum_illumination_theory",
+     "score": 0.784
+    },
+    {
+     "title": "Microwave quantum illumination with correlation-to-displacement conversion",
+     "field": "microwave_quantum_radar",
+     "score": 0.717
+    },
+    {
+     "title": "Imaging through noise with quantum illumination",
+     "field": "quantum_illumination_theory",
+     "score": 0.783
+    },
+    {
+     "title": "Quantum illumination via quantum-enhanced sensing",
+     "field": "quantum_illumination_theory",
+     "score": 0.782
+    },
+    {
+     "title": "Imaging through noise with quantum illumination",
+     "field": "quantum_illumination_theory",
+     "score": 0.78
+    },
+    {
+     "title": "Experimental Quantum Target Detection Approaching the Fundamental Helstrom Limit",
+     "field": "quantum_illumination_theory",
+     "score": 0.779
+    },
+    {
+     "title": "Quantum illumination via quantum-enhanced sensing",
+     "field": "quantum_illumination_theory",
+     "score": 0.778
+    },
+    {
+     "title": "Detecting a Target With Quantum Entanglement",
+     "field": "quantum_illumination_theory",
+     "score": 0.778
+    }
+   ]
+  }
+ },
+ "ask": {
+  "seconds": 292,
+  "answer": "Quantum illumination provides a clear advantage when compared to Classical Illumination by offering improved sensitivity and error probability at modest distances [7]. It also demonstrates an increase in mutual information between the signal photon pairs, showing that it can outperform traditional methods even with only single detectors used for target detection. The quantum radar's performance enhancement factor Q exceeds classical limits due to entangled photons' properties as opposed to independent or non-entangled sources commonly found within CI [6]. Additionally, while not explicitly stated in these excerpts about the superiority over CW systems like MIQI, it's understood that Quantum Radar (QR) can approach single-shot detection with quantum advantages for various target and background conditions.",
+  "routing": "hierarchical+flat+bm25",
+  "citations": [
+   {
+    "number": 1,
+    "title": "Microwave Quantum Illumination",
+    "authors": "Shabir Barzanjeh, Saikat Guha, Christian Weedbrook, David Vitali, Jeffrey H. Shapiro, Stefano Pirandola",
+    "year": 2015,
+    "field": "microwave_quantum_radar",
+    "subfield": "quantum_radar_architectures",
+    "subsubfield": "quantum_radar",
+    "url": "https://arxiv.org/abs/1503.00189"
+   },
+   {
+    "number": 2,
+    "title": "Detecting a Target With Quantum Entanglement",
+    "authors": "Giacomo Sorelli, N. Treps, F. Grosshans, F. Boust",
+    "year": 2020,
+    "field": "quantum_illumination_theory",
+    "subfield": "quantum_illumination",
+    "subsubfield": "general",
+    "url": "https://www.semanticscholar.org/paper/3dbe858f6c6fd16243cf655da8daf641f14f312e"
+   },
+   {
+    "number": 3,
+    "title": "Minimum error probability of quantum illumination",
+    "authors": "G. Palma, J. Borregaard",
+    "year": 2018,
+    "field": "quantum_illumination_theory",
+    "subfield": "quantum_illumination",
+    "subsubfield": "general",
+    "url": "https://www.semanticscholar.org/paper/ae34d4d165315a5d6ec346e58a773ea4661934b3"
+   },
+   {
+    "number": 4,
+    "title": "Quantum Radar: Theory, Limits, and Practical Applications",
+    "authors": "M. C. Karakoç, Abdurrahman Can Kıraç, Özgün Ersoy, Asaf Behzat Sahin",
+    "year": 2024,
+    "field": "microwave_quantum_radar",
+    "subfield": "quantum_radar_architectures",
+    "subsubfield": "quantum_radar",
+    "url": "https://www.semanticscholar.org/paper/6dad578347b15d6d062b63d4d84ebe1f054ca018"
+   },
+   {
+    "number": 5,
+    "title": "Experimental Quantum Target Detection Approaching the Fundamental Helstrom Limit.",
+    "authors": "Feixiang Xu, Xiao-Ming Zhang, Liang Xu, Tao Jiang, M. Yung, Lijian Zhang",
+    "year": 2021,
+    "field": "quantum_illumination_theory",
+    "subfield": "quantum_illumination",
+    "subsubfield": "general",
+    "url": "https://www.semanticscholar.org/paper/a5bd8a5baaadd6c523707bcc199f183af30355a3"
+   },
+   {
+    "number": 6,
+    "title": "Quantum advantage in microwave quantum radar",
+    "authors": "R. Assouly, R. Dassonneville, T. Peronnin, A. Bienfait, B. Huard",
+    "year": 2022,
+    "field": "microwave_quantum_radar",
+    "subfield": "quantum_radar_architectures",
+    "subsubfield": "quantum_radar",
+    "url": "https://www.semanticscholar.org/paper/b7bcdb926dd570e5fe29323ceb580c40882fbd43"
+   },
+   {
+    "number": 7,
+    "title": "Quantum-enhanced standoff detection using correlated photon pairs",
+    "authors": "D. England, B. Balaji, B. Sussman",
+    "year": 2018,
+    "field": "quantum_detection_theory",
+    "subfield": "squeezed_light_sources",
+    "subsubfield": "general",
+    "url": "https://www.semanticscholar.org/paper/1676501073d95d218d31d8451728cc32afb6cc35"
+   }
+  ]
+ }
+}

@@ -1,16 +1,28 @@
 """Filesystem layout helpers.
 
-Papers are organized as::
+Papers are organized per library (see research_rag.library) as::
 
-    data/papers/<topic_slug>/raw/<paper_id>.pdf
-    data/papers/<topic_slug>/extracted/<paper_id>.json
+    <library papers_dir>/<topic_slug>/raw/<paper_id>.pdf
+    <library papers_dir>/<topic_slug>/extracted/<paper_id>.json
+
+The quantum_radar library's papers_dir is the legacy ``data/papers``.
 """
 from __future__ import annotations
 
+import json
 import re
 from pathlib import Path
 
-from research_rag.config import PAPERS_DIR
+from research_rag.library import active
+
+
+def write_json(path: Path, data) -> None:
+    """Write JSON atomically, so a crash or Ctrl+C mid-write can never leave a
+    truncated record or taxonomy behind."""
+    path.parent.mkdir(parents=True, exist_ok=True)
+    tmp = path.with_name(path.name + ".tmp")
+    tmp.write_text(json.dumps(data, indent=2, ensure_ascii=False), encoding="utf-8")
+    tmp.replace(path)
 
 
 def topic_slug(topic: str) -> str:
@@ -19,13 +31,13 @@ def topic_slug(topic: str) -> str:
 
 
 def raw_dir(topic: str) -> Path:
-    d = PAPERS_DIR / topic_slug(topic) / "raw"
+    d = active().papers_dir / topic_slug(topic) / "raw"
     d.mkdir(parents=True, exist_ok=True)
     return d
 
 
 def extracted_dir(topic: str) -> Path:
-    d = PAPERS_DIR / topic_slug(topic) / "extracted"
+    d = active().papers_dir / topic_slug(topic) / "extracted"
     d.mkdir(parents=True, exist_ok=True)
     return d
 
@@ -41,7 +53,8 @@ def extracted_json_path(topic: str, paper_id: str) -> Path:
 
 
 def all_extracted_json_paths() -> list[Path]:
-    """Every extracted record across all topics (papers/*/extracted/*.json)."""
-    if not PAPERS_DIR.exists():
+    """Every extracted record across all topics of the active library."""
+    papers_dir = active().papers_dir
+    if not papers_dir.exists():
         return []
-    return sorted(PAPERS_DIR.glob("*/extracted/*.json"))
+    return sorted(papers_dir.glob("*/extracted/*.json"))

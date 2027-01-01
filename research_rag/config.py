@@ -40,9 +40,8 @@ ALLOWED_CONTENT_TYPES = ("application/pdf",)
 MAX_PDF_BYTES = 100 * 1024 * 1024  # 100 MB safety cap
 
 # --- Rate limiting -------------------------------------------------------
-ARXIV_REQUEST_DELAY_SECONDS = 3.0
+ARXIV_REQUEST_DELAY_SECONDS = 3.0  # arXiv's stated limit for its search API
 SEMANTIC_SCHOLAR_REQUEST_DELAY_SECONDS = 1.0
-DOWNLOAD_DELAY_SECONDS = 2.0
 
 # --- Semantic Scholar retry/backoff --------------------------------------
 # Semantic Scholar's keyless API frequently returns HTTP 429 (rate limited).
@@ -77,7 +76,7 @@ SEMANTIC_SCHOLAR_API_KEY = _load_s2_api_key()
 
 # --- Parallel download + rate limits -------------------------------------
 DOWNLOAD_WORKERS = int(os.environ.get("DOWNLOAD_WORKERS", "4"))
-# arXiv asks for <= ~1 request / 3s but tolerates a few req/s; we cap at 3/s.
+# PDF downloads only; API searches are spaced by ARXIV_REQUEST_DELAY_SECONDS.
 ARXIV_RATE_PER_SEC = float(os.environ.get("ARXIV_RATE_PER_SEC", "3.0"))
 # Semantic Scholar's documented limit WITH an API key is 1 request/second
 # across all endpoints; keyless shares a small global pool. Default ~1 req/1.1s
@@ -101,6 +100,14 @@ NIGHTLY_CHECKPOINT_PATH = LOGS_DIR / "nightly_checkpoint.json"
 OLLAMA_BASE_URL = os.environ.get("OLLAMA_BASE_URL", "http://localhost:11434")
 OLLAMA_LLM_MODEL = os.environ.get("OLLAMA_LLM_MODEL", "research")
 OLLAMA_EMBED_MODEL = os.environ.get("OLLAMA_EMBED_MODEL", "nomic-embed-text")
+# Context window requested on every LLM call. It must be explicit: llama-index
+# otherwise asks for the model's maximum (32k-131k tokens), which exhausts a
+# 12 GB machine, and two different sizes make Ollama reload the model each time
+# a query alternates between routing and generation.
+OLLAMA_NUM_CTX = int(os.environ.get("OLLAMA_NUM_CTX", "8192"))
+# Longest reply, in tokens. Small models sometimes repeat themselves and never
+# stop by themselves; without a limit that is a hang, not a slow answer.
+OLLAMA_MAX_TOKENS = int(os.environ.get("OLLAMA_MAX_TOKENS", "1024"))
 # On a CPU-only box Ollama can briefly 500 / time out while (re)loading a model
 # after its keep-alive expires, or under transient memory pressure. Retry those
 # so a single blip doesn't kill a long unattended classify/snowball run.
@@ -109,7 +116,7 @@ OLLAMA_BACKOFF_BASE_SECONDS = float(os.environ.get("OLLAMA_BACKOFF_BASE", "2.0")
 OLLAMA_BACKOFF_MAX_SECONDS = float(os.environ.get("OLLAMA_BACKOFF_MAX", "60.0"))
 
 # --- GROBID (optional, best-effort metadata extraction) ----------------------
-# GROBID requires running a separate Java service (see README). If it is not
+# GROBID requires running a separate Java service (see docs/guide.md). If it is not
 # reachable, the extractor silently falls back to pymupdf/API metadata.
 GROBID_URL = os.environ.get("GROBID_URL", "http://localhost:8070")
 GROBID_ENABLED = os.environ.get("GROBID_ENABLED", "0") == "1"

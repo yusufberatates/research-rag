@@ -12,9 +12,11 @@ from collections import defaultdict
 
 from rank_bm25 import BM25Okapi
 
+from research_rag.library import active
 from research_rag.storage import all_extracted_json_paths
 
-_corpus: "_BM25Corpus | None" = None
+# One BM25 corpus per library slug.
+_corpora: dict[str, "_BM25Corpus"] = {}
 
 _RRF_K = 60
 
@@ -76,14 +78,13 @@ class _BM25Corpus:
 
 
 def get_bm25() -> _BM25Corpus:
-    """Lazy singleton — built once per process from disk."""
-    global _corpus
-    if _corpus is None:
-        _corpus = _BM25Corpus()
-    return _corpus
+    """Lazy per-library singleton — built once per process from disk."""
+    slug = active().slug
+    if slug not in _corpora:
+        _corpora[slug] = _BM25Corpus()
+    return _corpora[slug]
 
 
 def reset_bm25() -> None:
-    """Drop cached index so the next get_bm25() call rebuilds from disk."""
-    global _corpus
-    _corpus = None
+    """Drop cached indexes so the next get_bm25() call rebuilds from disk."""
+    _corpora.clear()

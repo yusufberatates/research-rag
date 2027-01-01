@@ -10,7 +10,8 @@ import atexit
 from llama_index.vector_stores.qdrant import QdrantVectorStore
 from qdrant_client import QdrantClient
 
-from research_rag.config import QDRANT_COLLECTION, QDRANT_PATH
+from research_rag.config import QDRANT_PATH
+from research_rag.library import active
 
 _client: QdrantClient | None = None
 
@@ -38,4 +39,6 @@ def get_qdrant_client() -> QdrantClient:
 
 
 def get_vector_store() -> QdrantVectorStore:
-    return QdrantVectorStore(client=get_qdrant_client(), collection_name=QDRANT_COLLECTION)
+    """Vector store over the active library's collection (one embedded Qdrant
+    DB holds every library, one collection each)."""
+    return QdrantVectorStore(client=get_qdrant_client(), collection_name=active().collection)

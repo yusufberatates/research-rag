@@ -8,19 +8,23 @@ Retrieval enhancements:
      router so cross-field papers are not missed.
   4. Router cache — the nested engine tree is rebuilt only when taxonomy.json
      changes on disk (mtime check), not on every query call.
-  5. Inline citations — synthesis uses [1][2] markers so every claim is
-     traceable to a specific paper in the citation list.
+  5. Inline citations — synthesis uses [1][2] markers. Excerpts are numbered
+     by paper, so marker [N] is always entry N of the citation list.
   6. Verbose routing suppressed by default — set VERBOSE_ROUTING=1 to see
      the per-level selector decisions (useful for debugging routing failures).
 """
 from __future__ import annotations
 
+import json
 import os
+import re
 from collections import defaultdict
 
 from llama_index.core import Settings
+from llama_index.core.output_parsers.selection import SelectionOutputParser
 from llama_index.core.postprocessor import MetadataReplacementPostProcessor
 from llama_index.core.query_engine import RouterQueryEngine
+from llama_index.core.response_synthesizers import ResponseMode, TreeSummarize
 from llama_index.core.selectors import LLMMultiSelector
 from llama_index.core.tools import QueryEngineTool
 from llama_index.core.vector_stores import ExactMatchFilter, MetadataFilters
@@ -28,15 +32,20 @@ from llama_index.core.vector_stores.types import VectorStoreQueryMode
 from llama_index.llms.ollama import Ollama
 
 from research_rag.classifier.taxonomy import load_taxonomy
-from research_rag.config import OLLAMA_BASE_URL, OLLAMA_LLM_MODEL, TAXONOMY_PATH
+from research_rag.config import OLLAMA_BASE_URL, OLLAMA_LLM_MODEL, OLLAMA_MAX_TOKENS, OLLAMA_NUM_CTX
 from research_rag.indexing import get_index
-from research_rag.llm import generate
+from research_rag.library import active
+from research_rag.llm import ensure_available, generate
+from research_rag.paper_ids import arxiv_id_from_paper_id, arxiv_id_from_url, title_key
 
 TOP_K = 6           # vector chunks from the hierarchical router
 TOP_K_FLAT = 4      # extra chunks from the flat multi-branch search
 TOP_K_BM25 = 3      # extra papers surfaced by BM25 (2 chunks each)
 TOP_K_FINAL = 9     # max chunks passed to the final synthesizer
 _MAX_DESC_CHARS = 500
+# How much of each retrieved chunk (~3000 chars) the answering LLM reads. Longer
+# means better grounded but slower: prompt reading dominates on a CPU.
+EXCERPT_CHARS = int(os.environ.get("EXCERPT_CHARS", "1200"))
 _RRF_K = 60
 _MIN_RELEVANCE_SCORE = 0.30  # below this, no relevant papers found
 
@@ -48,8 +57,8 @@ _TIER_WEIGHTS: dict[int, float] = {1: 1.3, 2: 1.0, 3: 0.9}
 
 _llm: Ollama | None = None
 
-# Router cache: rebuilt only when taxonomy.json mtime changes.
-_router_cache: dict = {"engine": None, "mtime": -1.0}
+# Router cache per library slug: rebuilt only when that taxonomy.json's mtime changes.
+_router_cache: dict[str, tuple] = {}
 
 
 # --------------------------------------------------------------------------- #
@@ -61,6 +70,8 @@ def get_llm() -> Ollama:
         _llm = Ollama(
             model=OLLAMA_LLM_MODEL,
             base_url=OLLAMA_BASE_URL,
+            context_window=OLLAMA_NUM_CTX,
+            additional_kwargs={"num_predict": OLLAMA_MAX_TOKENS},
             request_timeout=600.0,
         )
         Settings.llm = _llm
@@ -81,9 +92,10 @@ def _expand_query(question: str) -> list[str]:
             f"Question: {question}\n"
             "Reply with exactly 2 lines — one rephrasing per line, no labels.",
             system="Output only the 2 rephrased questions, nothing else.",
+            max_tokens=200,
         )
         alts = [
-            ln.strip().strip('"').strip("'").lstrip("12. )-")
+            re.sub(r"^\s*(?:\d+\s*[.):-]|[-*])\s*", "", ln).strip().strip("\"'")
             for ln in raw.splitlines()
             if ln.strip()
         ][:2]
@@ -111,7 +123,7 @@ def _condense_question(question: str, history: list[tuple[str, str]]) -> str:
         "Reply with ONLY the rewritten question, nothing else."
     )
     try:
-        condensed = generate(prompt).strip().strip('"').strip("'")
+        condensed = generate(prompt, max_tokens=200).strip().strip('"').strip("'")
         return condensed if condensed else question
     except Exception:
         return question
@@ -120,19 +132,67 @@ def _condense_question(question: str, history: list[tuple[str, str]]) -> str:
 # --------------------------------------------------------------------------- #
 # Inline-citation synthesis  (replaces llama-index's default synthesizer)
 # --------------------------------------------------------------------------- #
+# "[3]", "[1, 2]", "[1-3]"
+_MARKER = re.compile(r"\[(\d+(?:\s*[,;\u2013-]\s*\d+)*)\]")
+
+
+def _group_by_paper(nodes: list) -> list[list]:
+    """Chunks grouped per paper, in order of first appearance. The position of
+    a group is that paper's citation number, both in the prompt and in the
+    citation list. Two copies of one paper (same title) share a group."""
+    groups: dict[str, list] = {}
+    for n in nodes:
+        meta = n.node.metadata
+        key = title_key(meta.get("title")) or meta.get("paper_id")
+        if key:
+            groups.setdefault(key, []).append(n)
+    return list(groups.values())
+
+
+def _drop_unknown_markers(answer: str, n_sources: int) -> str:
+    """Remove markers that point at no source; small models invent them."""
+    def fix(m: re.Match) -> str:
+        numbers = [int(x) for x in re.findall(r"\d+", m.group(1))]
+        if all(1 <= x <= n_sources for x in numbers):
+            return m.group(0)
+        valid = [str(x) for x in numbers if 1 <= x <= n_sources]
+        return f"[{', '.join(valid)}]" if valid else ""
+
+    return re.sub(r"[ \t]+([.,;:])", r"\1", _MARKER.sub(fix, answer))
+
+
+_REFERENCE_LIST = re.compile(
+    # A heading on its own line, then nothing but list entries up to the end.
+    r"\n[#*_ \t]*(?:references|sources|bibliography|citations|works cited)[*_]*:?[*_]*[ \t]*"
+    r"(?:\n\s*(?:[-*\u2022]\s+|\[\d+\]|\d+[.)]\s).*)*\s*$",
+    re.IGNORECASE,
+)
+
+
+def _drop_reference_list(answer: str) -> str:
+    """Remove a reference list the model appended. The real one, built from the
+    retrieved papers, is shown below every answer."""
+    return _REFERENCE_LIST.sub("", answer).rstrip()
+
+
 def _synthesize_with_citations(question: str, nodes: list) -> str:
     """Generate an answer that cites sources inline as [1], [2], etc.
 
     Builds a numbered context block from the merged node list and calls
     generate() directly so we fully control the prompt format.
     """
+    groups = _group_by_paper(nodes)
     parts: list[str] = []
-    for i, node in enumerate(nodes, 1):
-        meta = node.node.metadata
+    for i, group in enumerate(groups, 1):
+        meta = group[0].node.metadata
         title = meta.get("title", "Unknown")
-        year  = meta.get("year", "")
-        snippet = node.node.get_content()[:500].strip().replace("\n", " ")
-        parts.append(f"[{i}] {title} ({year})\n{snippet}")
+        year  = meta.get("year") or "n.d."
+        # The papers' own reference markers would be mistaken for ours.
+        snippets = "\n".join(
+            _MARKER.sub("", n.node.get_content()[:EXCERPT_CHARS]).strip().replace("\n", " ")
+            for n in group
+        )
+        parts.append(f"[{i}] {title} ({year})\n{snippets}")
 
     context = "\n\n".join(parts)
     prompt = (
@@ -144,7 +204,8 @@ def _synthesize_with_citations(question: str, nodes: list) -> str:
         "Answer (with inline citations):"
     )
     try:
-        return generate(prompt).strip()
+        answer = _drop_reference_list(generate(prompt).strip())
+        return _drop_unknown_markers(answer, len(groups))
     except Exception as exc:
         return f"(synthesis failed: {exc})"
 
@@ -220,15 +281,14 @@ def _rrf_merge(lists_of_nodes: list[list], top_k: int) -> list:
 # --------------------------------------------------------------------------- #
 def _taxonomy_mtime() -> float:
     try:
-        return TAXONOMY_PATH.stat().st_mtime
+        return active().taxonomy_path.stat().st_mtime
     except OSError:
         return 0.0
 
 
 def reset_router_cache() -> None:
     """Force a full router rebuild on the next query (e.g. after reclassify)."""
-    _router_cache["engine"] = None
-    _router_cache["mtime"] = -1.0
+    _router_cache.clear()
 
 
 def _desc(text: str) -> str:
@@ -243,13 +303,40 @@ def _leaf_filters(field: str, subfield: str, subsub: str) -> MetadataFilters:
     ])
 
 
+class _LenientSelectionParser(SelectionOutputParser):
+    """llama-index's selector prompt shows its JSON example with doubled braces
+    ("{{"), and small models copy them, which is invalid JSON. The expected
+    reply has no nested objects, so collapsing them is safe."""
+
+    def parse(self, output: str):
+        parsed = super().parse(output.replace("{{", "{").replace("}}", "}"))
+        if any(answer.choice < 1 for answer in parsed.parsed_output):
+            raise ValueError("choices are numbered from 1")  # 0 would mean "last"
+        return parsed
+
+
+class _NoSummary(TreeSummarize):
+    """Routing is used only to select chunks; the cited answer is written once,
+    by _synthesize_with_citations. Without this, every selected branch and
+    every level would also have the LLM write text that is then discarded."""
+
+    def get_response(self, *args, **kwargs) -> str:
+        return ""
+
+    async def aget_response(self, *args, **kwargs) -> str:
+        return ""
+
+
 def _engine_for_tools(tools: list[QueryEngineTool]):
     if len(tools) == 1:
         return tools[0].query_engine
     return RouterQueryEngine.from_defaults(
-        selector=LLMMultiSelector.from_defaults(llm=get_llm()),
+        selector=LLMMultiSelector.from_defaults(
+            llm=get_llm(), output_parser=_LenientSelectionParser()
+        ),
         query_engine_tools=tools,
         llm=get_llm(),
+        summarizer=_NoSummary(llm=get_llm()),
         select_multi=True,
         verbose=_VERBOSE_ROUTING,
     )
@@ -258,8 +345,10 @@ def _engine_for_tools(tools: list[QueryEngineTool]):
 def _build_router():
     """Return the cached nested router, rebuilding only if taxonomy changed."""
     mtime = _taxonomy_mtime()
-    if _router_cache["engine"] is not None and _router_cache["mtime"] == mtime:
-        return _router_cache["engine"]
+    slug = active().slug
+    cached = _router_cache.get(slug)
+    if cached is not None and cached[0] is not None and cached[1] == mtime:
+        return cached[0]
 
     index = get_index()
     get_llm()
@@ -279,6 +368,7 @@ def _build_router():
                     vector_store_kwargs={"mmr_threshold": 0.2},
                     filters=_leaf_filters(field, subfield, subsub),
                     node_postprocessors=[_WINDOW_POSTPROCESSOR],
+                    response_mode=ResponseMode.NO_TEXT,
                     llm=get_llm(),
                 )
                 leaf_tools.append(QueryEngineTool.from_defaults(
@@ -302,8 +392,7 @@ def _build_router():
         ))
 
     engine = _engine_for_tools(field_tools) if field_tools else None
-    _router_cache["engine"] = engine
-    _router_cache["mtime"] = mtime
+    _router_cache[slug] = (engine, mtime)
     return engine
 
 
@@ -312,33 +401,41 @@ def _build_router():
 # --------------------------------------------------------------------------- #
 def _paper_url(paper_id: str) -> str | None:
     if paper_id.startswith("arxiv_"):
-        base = paper_id[len("arxiv_"):].split("v")[0]
-        return f"https://arxiv.org/abs/{base}"
+        arxiv_id = arxiv_id_from_paper_id(paper_id) or _arxiv_id_from_sidecar(paper_id)
+        return f"https://arxiv.org/abs/{arxiv_id}" if arxiv_id else None
     if paper_id.startswith("s2_"):
         return f"https://www.semanticscholar.org/paper/{paper_id[3:]}"
     return None
 
 
+def _arxiv_id_from_sidecar(paper_id: str) -> str | None:
+    """arXiv id of a pre-2007 paper that was stored without its archive name;
+    the download URL saved beside the PDF still has it."""
+    for path in active().papers_dir.glob(f"*/raw/{paper_id}.meta.json"):
+        try:
+            return arxiv_id_from_url(json.loads(path.read_text(encoding="utf-8")).get("pdf_url"))
+        except (OSError, json.JSONDecodeError):
+            continue
+    return None
+
+
 def _citations_from_nodes(nodes) -> list[dict]:
     citations: list[dict] = []
-    seen: set[str] = set()
-    for n in nodes:
-        meta = n.node.metadata
-        pid  = meta.get("paper_id")
-        if pid and pid not in seen:
-            seen.add(pid)
-            entry: dict = {
-                "title":       meta.get("title", "Unknown"),
-                "authors":     meta.get("authors", ""),
-                "year":        meta.get("year"),
-                "field":       meta.get("field"),
-                "subfield":    meta.get("subfield"),
-                "subsubfield": meta.get("subsubfield"),
-            }
-            url = _paper_url(pid)
-            if url:
-                entry["url"] = url
-            citations.append(entry)
+    for number, group in enumerate(_group_by_paper(nodes), 1):
+        meta = group[0].node.metadata
+        entry: dict = {
+            "number":      number,
+            "title":       meta.get("title", "Unknown"),
+            "authors":     meta.get("authors", ""),
+            "year":        meta.get("year"),
+            "field":       meta.get("field"),
+            "subfield":    meta.get("subfield"),
+            "subsubfield": meta.get("subsubfield"),
+        }
+        url = _paper_url(meta.get("paper_id") or "")
+        if url:
+            entry["url"] = url
+        citations.append(entry)
     return citations
 
 
@@ -371,6 +468,7 @@ def answer_question(
 ) -> dict:
     """Answer via hierarchical routing + BM25 + flat search, merged with RRF,
     synthesised with inline [N] citations. Router is cached between calls."""
+    ensure_available()
     engine = _build_router()
     if engine is None:
         return {"answer": "(no papers indexed yet)", "routing": "none", "citations": []}
@@ -382,15 +480,18 @@ def answer_question(
     # Query expansion for BM25 recall
     queries = _expand_query(question)
 
-    # Hierarchical routing — we want source_nodes; the router's text is discarded
+    # Hierarchical routing — selects chunks only, writes no text
     router_nodes: list = []
-    router_answer: str | None = None  # kept as emergency fallback only
     try:
-        resp = engine.query(question)
-        router_nodes  = getattr(resp, "source_nodes", []) or []
-        router_answer = str(resp)
+        router_nodes = engine.query(question).source_nodes or []
     except Exception as exc:
-        print(f"Router failed ({type(exc).__name__}: {exc}); continuing with other sources.")
+        # The selector's reply was unusable. Descend one numbered choice at a
+        # time instead, which needs no JSON and always reaches a branch.
+        print(f"Router reply unusable ({type(exc).__name__}); descending step by step.")
+        from .navigator import descend, routed_retrieve
+
+        path = [step["name"] for step in descend(question)]
+        router_nodes, _ = routed_retrieve(question, path)
 
     # Flat multi-branch search
     flat_nodes = _flat_retrieve(question)
@@ -407,9 +508,7 @@ def answer_question(
     all_nodes = _rrf_merge([router_nodes, flat_nodes, bm25_nodes], TOP_K_FINAL)
 
     if not all_nodes:
-        return _flat_answer(question) if not router_answer else {
-            "answer": router_answer, "routing": "hierarchical", "citations": [],
-        }
+        return _flat_answer(question)
 
     # Relevance gate
     if _best_score(all_nodes) < _MIN_RELEVANCE_SCORE:
@@ -433,14 +532,8 @@ def answer_question(
     routing = "+".join(label_parts) if label_parts else "flat (fallback)"
 
     # Synthesise with inline citations — always use our controlled prompt
-    try:
-        answer = _synthesize_with_citations(question, all_nodes)
-    except Exception as exc:
-        print(f"Citation synthesis failed ({exc}); falling back to router answer.")
-        answer = router_answer or "(synthesis failed)"
-
     return {
-        "answer":    answer,
+        "answer":    _synthesize_with_citations(question, all_nodes),
         "routing":   routing,
         "citations": _citations_from_nodes(all_nodes),
     }

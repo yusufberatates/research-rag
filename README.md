@@ -8,20 +8,45 @@ The initial taxonomy focuses on quantum radar and quantum sensing, but the class
 
 ## Architecture
 
-```mermaid
-flowchart TD
-    A[Academic Sources] --> B[Paper Acquisition]
-    B --> C[PDF Extraction]
-    C --> D[Hierarchical Classification]
-    D --> E[Local Indexing]
-    E --> F[Hybrid Retrieval]
-    F --> G[Answer Generation]
-    G --> H[Paper References]
+![Architecture: papers pass a relevance gate, a guarded download, text extraction, classification and embedding; questions are routed down the taxonomy, combined with vector and keyword search, and answered with numbered citations](docs/images/architecture.svg)
 
-    E --- I[(Qdrant)]
-    F --- J[Vector Search + BM25]
-    G --- K[Local Ollama Model]
-```
+A small local model cannot read hundreds of papers for every question. Each node of the
+taxonomy therefore has a short description, and the model compares the question with those
+descriptions level by level until it reaches a narrow topic. Two searches that ignore the
+taxonomy run alongside, so a paper filed in the wrong branch can still be found.
+
+## A Real Question, Step by Step
+
+This is recorded output from the example corpus. The full record is in
+[`docs/examples/query_trace.json`](docs/examples/query_trace.json).
+
+![Trace of one question: the branch chosen at each level, the best hits of each of the three searches, and the generated answer beside its numbered sources](docs/images/query_trace.svg)
+
+The answer is shown exactly as the model wrote it. A model this small can misread
+or overstate a source, so treat an answer as a guide to the cited papers and check
+claims there.
+
+## Web Interface
+
+| Find papers | Ask a question |
+|---|---|
+| ![Find papers: the route through the taxonomy and a ranked paper list](docs/images/ui_find.png) | ![Ask a question: an answer with numbered citations and its sources](docs/images/ui_ask.png) |
+
+The answer on the right also shows why the sources matter: "two orders of magnitude"
+appears nowhere in the paper it cites, [5]. The small model made that figure up.
+
+![Browse: the taxonomy with its descriptions and the papers filed in each topic](docs/images/ui_browse.png)
+
+Start it with `python main.py ui`, then open http://127.0.0.1:8501. It is reachable
+from your own computer only.
+
+## The Example Corpus
+
+![Corpus: number of papers, pages, subfields and topics, with papers per main field and per publication year](docs/images/corpus.svg)
+
+The papers themselves are not in this repository. Two main fields are still empty because
+the model filed their papers under other fields. `docs/make_figures.py` redraws the
+diagrams and charts from your own data.
 
 ## Main Features
 
@@ -31,7 +56,8 @@ flowchart TD
 - **Local vector storage:** indexes extracted research material using Qdrant and local embeddings.
 - **Hybrid retrieval:** combines semantic vector search and BM25 keyword retrieval, with Reciprocal Rank Fusion.
 - **Question answering:** generates answers from retrieved research material and provides associated paper references.
-- **Multi-turn interaction:** supports follow-up questions through the CLI chat interface.
+- **Multi-turn interaction:** supports follow-up questions in the CLI chat and the web interface.
+- **Separate libraries:** keeps each research area in its own library, with its own papers and taxonomy.
 - **Corpus expansion:** citation-based snowball ingestion can discover additional relevant literature.
 
 ## Technology
@@ -44,6 +70,7 @@ flowchart TD
 | Vector database | Qdrant |
 | Keyword retrieval | BM25 |
 | Retrieval fusion | Reciprocal Rank Fusion |
+| Web interface | Streamlit |
 | PDF extraction | PyMuPDF |
 | Optional OCR | Tesseract |
 | Optional metadata extraction | GROBID |
@@ -56,20 +83,41 @@ flowchart TD
 - The `nomic-embed-text` embedding model
 - Optional: Semantic Scholar API key, Tesseract OCR, and GROBID
 
-Pull the embedding model:
+Install the embedding model and a language model. `research` is the name the project looks
+for by default:
 
 ```bash
 ollama pull nomic-embed-text
+ollama pull qwen2.5:7b
+ollama cp qwen2.5:7b research
 ```
 
-Make sure your chosen local LLM is available in Ollama. The default configured model name is `research`; if your model has a different name, configure `OLLAMA_LLM_MODEL` accordingly.
+To use another model, set `OLLAMA_LLM_MODEL` to its name.
+
+### Choosing a Model
+
+Two models compared on a four-core laptop with 12 GB of memory and no
+graphics card:
+
+| | `qwen2.5:7b` | `phi4-mini` (3.8B) |
+|---|---|---|
+| Correct main field, 33 papers | 25 | 9 |
+| Correct keep/drop decision, 10 papers | 10 | 7 |
+| Time per classification | 16 s | 13 s |
+| Time per written answer | 2–3.5 min | 1.5–2 min |
+| Memory in use | 5.5 GB | 3.7 GB |
+
+This is a small check with labels set by hand before each run, not a benchmark. Both
+models often misfile review papers and microwave radar papers.
+
+The recorded question and the screenshots above used `phi4-mini`.
 
 ## Installation
 
 Clone the repository:
 
 ```bash
-git clone [https://github.com/yusufberatates/research-rag.git](https://github.com/yusufberatates/research-rag.git)
+git clone https://github.com/yusufberatates/research-rag.git
 cd research-rag
 ```
 
@@ -121,6 +169,12 @@ Start an interactive multi-turn session:
 python main.py chat
 ```
 
+Open the web interface at http://127.0.0.1:8501 (reachable from your own computer only):
+
+```bash
+python main.py ui
+```
+
 Inspect the corpus and its classification structure:
 
 ```bash
@@ -135,6 +189,8 @@ python main.py --help
 python main.py pipeline --help
 python main.py snowball --help
 ```
+
+The [guide](docs/guide.md) explains every command, the configuration and common problems.
 
 ## Corpus Organization
 
@@ -171,7 +227,7 @@ These files are generated locally and are not intended to be committed as part o
 
 The downloader includes several safeguards:
 
-- An allowlist of permitted academic domains.
+- An allowlist of permitted academic domains, checked again on every redirect.
 - PDF content-type and file-signature validation.
 - A maximum download size.
 - SHA-256 checksums and source information in the download log.
@@ -185,6 +241,16 @@ These measures help control the acquisition pipeline; they do not guarantee the 
 - Semantic Scholar may impose API rate limits.
 - Optional OCR and GROBID functionality require separate setup.
 - Retrieval quality and citation correctness still require systematic evaluation on a manually assessed research dataset.
+
+## Tests
+
+```bash
+python -m pip install pytest
+python -m pytest tests
+```
+
+Run these with the Python of the virtual environment. The tests need neither Ollama nor the
+internet, and never touch `data/`.
 
 ## Development
 

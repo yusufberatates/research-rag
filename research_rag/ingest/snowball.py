@@ -2,7 +2,7 @@
 
 Starting from the papers already in the corpus, fetch each one's reference
 list (via Semantic Scholar), ask the local LLM whether each referenced paper
-is relevant to the quantum-radar taxonomy (and which top-level field it fits),
+is relevant to the active library's taxonomy (and which top-level field it fits),
 ingest the relevant ones that have a whitelisted open-access PDF, then recurse
 into their references -- breadth-first -- until a paper budget is hit.
 
@@ -13,25 +13,33 @@ would be ingested without downloading anything.
 from __future__ import annotations
 
 import json
-import re
 import time
 from collections import deque
 from dataclasses import asdict
+
+import requests
 
 from research_rag.classifier import classify_paper, summarize_paper
 from research_rag.classifier.relevance import judge_relevance
 from research_rag.classifier.seed_taxonomy import tier_for_field
 from research_rag.config import SEMANTIC_SCHOLAR_API_KEY, SNOWBALL_REFS_PER_PAPER
 from research_rag.downloader import download_candidates, semantic_scholar_client
-from research_rag.downloader.corpus import known_ids
+from research_rag.downloader.corpus import known_keys
 from research_rag.extractor import extract_paper
 from research_rag.indexing import add_paper_to_index
-from research_rag.llm import generate
-from research_rag.storage import all_extracted_json_paths, extracted_json_path, raw_pdf_path
+from research_rag.paper_ids import identity_keys
+from research_rag.storage import (
+    all_extracted_json_paths,
+    extracted_json_path,
+    raw_pdf_path,
+    write_json,
+)
 
 from .nightly import NightlyController
 
 SNOWBALL_TOPIC = "snowball"
+# Reference lookups that may fail in a row before the run stops and checkpoints.
+MAX_LOOKUP_FAILURES = 5
 
 
 def _ingest_candidate(cand_dict: dict, tier: int) -> dict | None:
@@ -54,9 +62,7 @@ def _ingest_candidate(cand_dict: dict, tier: int) -> dict | None:
     # relevant-but-unmapped is gated at the run's --tier and would otherwise be
     # stored with that tier (e.g. a tier-2/3 paper permanently labeled tier 1).
     record["tier"] = result["tier"]
-    extracted_json_path(SNOWBALL_TOPIC, paper_id).write_text(
-        json.dumps(record, indent=2, ensure_ascii=False), encoding="utf-8"
-    )
+    write_json(extracted_json_path(SNOWBALL_TOPIC, paper_id), record)
     add_paper_to_index(record, result["field"], result["subfield"], result["subsubfield"])
     return result
 
@@ -80,7 +86,7 @@ def snowball(
 ) -> dict:
     """Citation-driven corpus expansion. See module docstring."""
     nc = nightly or NightlyController("snowball", enabled=False)
-    known_pids, _ = known_ids()
+    corpus_keys = known_keys()
     seeds = _corpus_seed_ids()
 
     ckpt = nc.load_checkpoint() if (nc.enabled and not dry_run) else None
@@ -91,12 +97,34 @@ def snowball(
         nc.log(f"Resuming: {ingested} ingested, {len(queue)} queued.")
     else:
         queue = deque(seeds)
-        seen = set(known_pids) | set(seeds)
+        seen = set(seeds)
         ingested = 0
 
     would_ingest = 0
     decisions: list[dict] = []
     processed = 0
+    lookup_failures = 0  # in a row
+    pid: str | None = None  # paper whose references are being followed
+    judging: str | None = None  # reference being judged or ingested
+
+    def stop() -> dict:
+        """Save where we are. The paper and reference in progress go back in
+        the queue, so resuming does not skip them."""
+        if pid is not None:
+            queue.appendleft(pid)
+        if judging is not None:
+            seen.discard(judging)
+        if nc.enabled and not dry_run:
+            nc.save_checkpoint(
+                {"tier": tier, "queue": list(queue), "seen": list(seen), "ingested": ingested}
+            )
+            nc.log("Checkpoint saved; resume with the same command.")
+        else:
+            nc.log("No checkpoint saved (checkpoints need --nightly and no --dry-run).")
+        return {
+            "ingested": ingested, "would_ingest": would_ingest,
+            "interrupted": True, "decisions": decisions[:25],
+        }
 
     # max_papers <= 0 means "run until the citation queue empties or the user
     # stops with Ctrl+C" -- i.e. limitless ingestion.
@@ -122,36 +150,64 @@ def snowball(
                 # without this log an unattended run silently snowballs from
                 # only a subset of seeds/candidates and no one ever knows.
                 nc.log(f"skip: cannot resolve a Semantic Scholar ref for id {pid!r}")
+                pid = None
                 continue
             t0 = time.monotonic()
-            refs = semantic_scholar_client.get_references(ref, limit=refs_per_paper)
+            try:
+                refs = semantic_scholar_client.get_references(ref, limit=refs_per_paper)
+            except requests.RequestException as exc:
+                lookup_failures += 1
+                if lookup_failures >= MAX_LOOKUP_FAILURES:
+                    raise  # an outage: stop with a checkpoint, do not drain the queue
+                nc.log(f"Could not fetch references of {pid} ({type(exc).__name__}); will try again later.")
+                queue.append(pid)
+                pid = None
+                continue
+            lookup_failures = 0
             for cand in refs:
                 if not unlimited and ingested >= max_papers:
                     break
                 if cand.paper_id in seen:
                     continue
                 seen.add(cand.paper_id)
+                cand_keys = identity_keys(asdict(cand))
+                if cand_keys & corpus_keys:
+                    continue  # already in the corpus, perhaps under another id
+                judging = cand.paper_id
                 relevant, field = judge_relevance(cand.title, cand.abstract)
                 if not relevant:
+                    judging = None
                     continue
                 # Unknown field -> assume in-scope for this run; classify_paper
                 # assigns the authoritative field/tier after ingest.
                 ctier = tier_for_field(field) if field else tier
                 if ctier > tier:
+                    judging = None
                     continue
                 if dry_run:
                     would_ingest += 1
                     decisions.append({"title": cand.title, "field": field, "tier": ctier})
                     nc.log(f"[dry-run] would ingest: {cand.title[:70]} -> {field} (tier {ctier})")
+                    judging = None
                     continue
-                result = _ingest_candidate(asdict(cand), ctier)
+                try:
+                    result = _ingest_candidate(asdict(cand), ctier)
+                except (requests.RequestException, OSError):
+                    raise  # backend, network or disk trouble: stop and checkpoint
+                except Exception as exc:
+                    # Trouble with this one paper (e.g. a damaged PDF).
+                    nc.log(f"skip: could not ingest {cand.title[:70]} ({type(exc).__name__}: {exc})")
+                    result = None
+                judging = None
                 if result is not None:
                     ingested += 1
+                    corpus_keys |= cand_keys
                     queue.append(cand.paper_id)
                     nc.log(
                         f"Ingested {ingested}/{cap}: {cand.title[:70]} -> "
-                        f"{result['field']} (tier {ctier})"
+                        f"{result['field']} (tier {result['tier']})"
                     )
+            pid = None
             processed += 1
             nc.throttle(time.monotonic() - t0)
             if not dry_run and processed % nc.batch_size == 0:
@@ -160,26 +216,15 @@ def snowball(
                 )
                 nc.log(f"Checkpoint: {ingested} ingested, {len(queue)} queued.")
     except KeyboardInterrupt:
-        if not dry_run:
-            nc.save_checkpoint(
-                {"tier": tier, "queue": list(queue), "seen": list(seen), "ingested": ingested}
-            )
-            nc.log("Interrupted; checkpoint saved (resume with the same command).")
-        return {"ingested": ingested, "would_ingest": would_ingest, "interrupted": True}
+        nc.log("Interrupted.")
+        return stop()
     except Exception as exc:
         # A backend error that outlived the LLM/S2 client retries (e.g. Ollama
         # stays down, disk full) must NOT vaporize a multi-hour unattended run:
         # checkpoint what we have, log it, and stop cleanly so a plain re-run
         # resumes from here instead of starting over with a raw traceback.
-        if not dry_run:
-            nc.save_checkpoint(
-                {"tier": tier, "queue": list(queue), "seen": list(seen), "ingested": ingested}
-            )
-        nc.log(
-            f"Stopped on {type(exc).__name__}: {exc}. Checkpoint saved; "
-            "resume with the same command once the cause is cleared."
-        )
-        return {"ingested": ingested, "would_ingest": would_ingest, "interrupted": True}
+        nc.log(f"Stopped on {type(exc).__name__}: {exc}")
+        return stop()
 
     if not dry_run:
         nc.clear_checkpoint()

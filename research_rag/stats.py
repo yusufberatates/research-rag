@@ -10,12 +10,8 @@ from collections import Counter
 from pathlib import Path
 
 from research_rag.classifier import load_taxonomy
-from research_rag.config import (
-    DATA_DIR,
-    PAPERS_DIR,
-    QDRANT_COLLECTION,
-    VECTORSTORE_DIR,
-)
+from research_rag.config import DATA_DIR, VECTORSTORE_DIR
+from research_rag.library import active
 from research_rag.storage import all_extracted_json_paths
 
 
@@ -34,39 +30,10 @@ def _human(n: int) -> str:
     return f"{size:.1f} TB"
 
 
-def _indexed_paper_ids() -> tuple[set[str], bool]:
-    """Distinct paper_ids present in the vector store, and whether the
-    collection exists. Scrolls all points (metadata may be nested)."""
-    from research_rag.indexing.vector_store import get_qdrant_client
-
-    client = get_qdrant_client()
-    cols = [c.name for c in client.get_collections().collections]
-    if QDRANT_COLLECTION not in cols:
-        return set(), False
-
-    ids: set[str] = set()
-    offset = None
-    while True:
-        points, offset = client.scroll(
-            collection_name=QDRANT_COLLECTION,
-            limit=256,
-            with_payload=True,
-            with_vectors=False,
-            offset=offset,
-        )
-        for p in points:
-            payload = p.payload or {}
-            pid = payload.get("paper_id") or (payload.get("metadata") or {}).get("paper_id")
-            if pid:
-                ids.add(pid)
-        if offset is None:
-            break
-    return ids, True
-
-
 def gather_stats() -> dict:
+    papers_dir = active().papers_dir
     extracted_paths = all_extracted_json_paths()
-    raw_pdfs = list(PAPERS_DIR.glob("*/raw/*.pdf")) if PAPERS_DIR.exists() else []
+    raw_pdfs = list(papers_dir.glob("*/raw/*.pdf")) if papers_dir.exists() else []
 
     records = []
     for p in extracted_paths:
@@ -98,7 +65,11 @@ def gather_stats() -> dict:
         )
         tree_field_papers[fname] = count
 
-    indexed_ids, collection_exists = _indexed_paper_ids()
+    from research_rag.indexing import indexed_paths
+    from research_rag.indexing.vector_store import get_qdrant_client
+
+    collection_exists = get_qdrant_client().collection_exists(active().collection)
+    indexed_ids = set(indexed_paths())
 
     return {
         "raw_pdfs": len(raw_pdfs),
@@ -109,7 +80,7 @@ def gather_stats() -> dict:
         "tree": {"fields": len(fields), "subfields": n_sub, "subsubfields": n_ss},
         "tree_field_papers": tree_field_papers,
         "disk": {
-            "papers": _dir_size(PAPERS_DIR),
+            "papers": _dir_size(papers_dir),
             "vectorstore": _dir_size(VECTORSTORE_DIR),
             "data_total": _dir_size(DATA_DIR),
         },
@@ -117,7 +88,7 @@ def gather_stats() -> dict:
             "collection_exists": collection_exists,
             "indexed_papers": len(indexed_ids & extracted_ids),
             "total_papers": len(extracted_ids),
-            "complete": collection_exists and extracted_ids and extracted_ids <= indexed_ids,
+            "complete": bool(extracted_ids) and extracted_ids <= indexed_ids,
         },
     }
 

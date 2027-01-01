@@ -20,6 +20,7 @@ from research_rag.config import (
     NIGHTLY_THROTTLE_END_HOUR,
     NIGHTLY_THROTTLE_START_HOUR,
 )
+from research_rag.library import DEFAULT_LIBRARY, active
 
 
 class NightlyController:
@@ -41,19 +42,28 @@ class NightlyController:
                 pass
 
     # --- checkpointing ---------------------------------------------------- #
+    @property
+    def checkpoint_path(self):
+        """One checkpoint per library, so resuming in one library can never
+        continue another library's citation queue."""
+        slug = active().slug
+        if slug == DEFAULT_LIBRARY:
+            return NIGHTLY_CHECKPOINT_PATH
+        return NIGHTLY_CHECKPOINT_PATH.with_name(f"nightly_checkpoint_{slug}.json")
+
     def save_checkpoint(self, state: dict) -> None:
         if not self.enabled:
             return
         payload = {"job": self.job, **state}
-        tmp = NIGHTLY_CHECKPOINT_PATH.with_suffix(".tmp")
+        tmp = self.checkpoint_path.with_suffix(".tmp")
         tmp.write_text(json.dumps(payload), encoding="utf-8")
-        tmp.replace(NIGHTLY_CHECKPOINT_PATH)
+        tmp.replace(self.checkpoint_path)
 
     def load_checkpoint(self) -> dict | None:
-        if not NIGHTLY_CHECKPOINT_PATH.exists():
+        if not self.checkpoint_path.exists():
             return None
         try:
-            data = json.loads(NIGHTLY_CHECKPOINT_PATH.read_text(encoding="utf-8"))
+            data = json.loads(self.checkpoint_path.read_text(encoding="utf-8"))
         except (OSError, json.JSONDecodeError):
             return None
         if data.get("job") != self.job:
@@ -61,7 +71,7 @@ class NightlyController:
         return data
 
     def clear_checkpoint(self) -> None:
-        NIGHTLY_CHECKPOINT_PATH.unlink(missing_ok=True)
+        self.checkpoint_path.unlink(missing_ok=True)
 
     # --- CPU throttling --------------------------------------------------- #
     def in_throttle_window(self, now: _dt.datetime | None = None) -> bool:

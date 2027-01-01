@@ -243,7 +243,7 @@ and set the S2 key first (a long keyless run will be 429-heavy).
 | `healthcheck` | verify Ollama is reachable + models present, and report S2 key status |
 | `taxonomy` | print the current field tree |
 | `pipeline_stats` | corpus size, disk usage, tree shape, tiers, embedding status |
-| `consolidate_taxonomy` | merge semantically redundant sibling nodes + re‑tag papers |
+| `consolidate_taxonomy` | merge semantically redundant sibling nodes in the whole tree + re‑tag papers; can move many papers. Fetching only checks the topics it just created |
 | `reclassify` | re‑classify the whole corpus from a fresh seed (destructive; slow) |
 | `rebuild_taxonomy` | make the tree and the vector index agree with the classified records (repairs drift; no re‑embedding) |
 | `reset_taxonomy` | overwrite the tree with the 7 seeded fields (destructive) |

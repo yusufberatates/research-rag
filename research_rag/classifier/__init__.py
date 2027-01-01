@@ -5,6 +5,7 @@ from .taxonomy import (
     consolidate_taxonomy,
     ensure_seeded,
     load_taxonomy,
+    node_paths,
     paper_paths,
     reset_to_seed,
 )
@@ -16,6 +17,7 @@ __all__ = [
     "consolidate_taxonomy",
     "ensure_seeded",
     "load_taxonomy",
+    "node_paths",
     "paper_paths",
     "reset_to_seed",
 ]

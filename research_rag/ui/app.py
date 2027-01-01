@@ -363,7 +363,9 @@ def render_answer(result: dict) -> None:
     if result.get("library_name"):
         render_route(result)
     if result.get("answer"):
-        st.markdown(result["answer"])
+        from research_rag.query.query_engine import with_dollar_math
+
+        st.markdown(with_dollar_math(result["answer"]))
     if result.get("note"):
         st.info(result["note"])
     if result.get("papers"):

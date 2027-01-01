@@ -71,6 +71,23 @@ def test_main_fields_are_never_merged(lib, monkeypatch):
     assert set(taxonomy.load_taxonomy()["fields"]) == {"optics", "radar"}
 
 
+def test_fetching_never_moves_papers_filed_earlier(lib, monkeypatch):
+    """One new paper once moved 61 others: the model re-judged the whole tree."""
+    before = {"lenses": {"general": ["p1"]}, "mirrors": {"general": ["p2"]}}
+    write_json(lib.taxonomy_path, tree(optics=before))
+    known = taxonomy.node_paths()
+    monkeypatch.setattr(taxonomy, "generate", lambda *a, **k: pytest.fail("nothing new to check"))
+    taxonomy.consolidate_taxonomy(known)
+
+    write_json(lib.taxonomy_path, tree(optics={**before, "lens_design": {"general": ["p3"]}}))
+    monkeypatch.setattr(taxonomy, "generate", lambda *a, **k: "group: lens_design, mirrors, lenses")
+    taxonomy.consolidate_taxonomy(known)
+    paths = taxonomy.paper_paths()
+    assert paths["p1"] == ("optics", "lenses", "general")
+    assert paths["p2"] == ("optics", "mirrors", "general")
+    assert paths["p3"] in (paths["p1"], paths["p2"])
+
+
 def test_punctuation_is_not_a_field_name(lib, monkeypatch):
     monkeypatch.setattr(relevance, "generate", lambda *a, **k: "RELEVANT: yes\nFIELD: **")
     assert relevance.judge_relevance("t", "a") == (True, None)

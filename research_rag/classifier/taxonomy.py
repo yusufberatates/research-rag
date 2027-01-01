@@ -465,14 +465,29 @@ def _node_has_papers(node: dict, level: int) -> bool:
     )
 
 
-def _consolidate_level(nodes: dict[str, dict], level: int) -> dict[str, dict]:
-    """Recursively consolidate a dict of sibling nodes (bottom-up)."""
+def node_paths(taxonomy: dict | None = None) -> set[tuple[str, ...]]:
+    """Every subfield and sub-subfield as a path, e.g. (field, subfield)."""
+    taxonomy = taxonomy or load_taxonomy()
+    paths: set[tuple[str, ...]] = set()
+    for field, fdata in taxonomy.get("fields", {}).items():
+        for subfield, sdata in (fdata.get("subfields") or {}).items():
+            paths.add((field, subfield))
+            paths.update((field, subfield, leaf) for leaf in sdata.get("subsubfields") or {})
+    return paths
+
+
+def _consolidate_level(
+    nodes: dict[str, dict], level: int,
+    known: set[tuple[str, ...]] | None = None, path: tuple[str, ...] = (),
+) -> dict[str, dict]:
+    """Recursively consolidate a dict of sibling nodes (bottom-up). With
+    ``known``, only nodes outside it may be merged away."""
     ckey = _child_key(level)
     # First consolidate children of each node.
     if ckey:
-        for node in nodes.values():
+        for name, node in nodes.items():
             if node.get(ckey):
-                node[ckey] = _consolidate_level(node[ckey], level + 1)
+                node[ckey] = _consolidate_level(node[ckey], level + 1, known, (*path, name))
 
     if level == 0:
         return nodes  # main fields are the library's fixed structure; never merged
@@ -480,7 +495,11 @@ def _consolidate_level(nodes: dict[str, dict], level: int) -> dict[str, dict]:
     level_label = {1: "subfield", 2: "sub-subfield"}[level]
     # Only consider merging siblings that actually contain papers.
     candidates = {n: node for n, node in nodes.items() if _node_has_papers(node, level)}
-    groups = _ask_merge_groups(level_label, candidates) if len(candidates) >= 2 else []
+    new = {n for n in candidates if known is None or (*path, n) not in known}
+    groups = _ask_merge_groups(level_label, candidates) if new and len(candidates) >= 2 else []
+    if known is not None:
+        # One existing node at most, first so that it keeps its name and papers.
+        groups = [[n for n in g if n not in new][:1] + [n for n in g if n in new] for g in groups]
     if not groups:
         return nodes
 
@@ -505,13 +524,17 @@ def _consolidate_level(nodes: dict[str, dict], level: int) -> dict[str, dict]:
     return nodes
 
 
-def consolidate_taxonomy() -> dict:
+def consolidate_taxonomy(known: set[tuple[str, ...]] | None = None) -> dict:
     """Merge semantically similar sibling nodes throughout the tree and
-    persist the result. Returns a summary of what changed."""
+    persist the result. Returns a summary of what changed.
+
+    Pass ``known`` (``node_paths()`` from before an ingest) to fold only the
+    nodes created since then into the tree: papers filed earlier stay where they
+    are, and siblings without a new node cost no model call."""
     with _lock:
         taxonomy = load_taxonomy()
         before = _count_nodes(taxonomy)
-        taxonomy["fields"] = _consolidate_level(taxonomy.get("fields", {}), 0)
+        taxonomy["fields"] = _consolidate_level(taxonomy.get("fields", {}), 0, known)
         save_taxonomy(taxonomy)
         after = _count_nodes(taxonomy)
     return {"before": before, "after": after}

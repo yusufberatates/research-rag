@@ -41,7 +41,8 @@
      "superconducting_circuits"
     ],
     "url": "https://arxiv.org/abs/1310.7323",
-    "score": 0.652924484840668
+    "score": 0.652924484840668,
+    "on_topic": false
    },
    {
     "paper_id": "s2_cb04286b06a766cfe4c89c0a276418e69bf5cbdf",
@@ -54,7 +55,8 @@
      "general"
     ],
     "url": "https://www.semanticscholar.org/paper/cb04286b06a766cfe4c89c0a276418e69bf5cbdf",
-    "score": 0.8235009299539616
+    "score": 0.8235009299539616,
+    "on_topic": true
    },
    {
     "paper_id": "s2_b7379be9fd20d66e0749a38f86fe7011ed77d084",
@@ -67,7 +69,8 @@
      "rydberg_atoms"
     ],
     "url": "https://www.semanticscholar.org/paper/b7379be9fd20d66e0749a38f86fe7011ed77d084",
-    "score": 0.7747475865210198
+    "score": 0.7747475865210198,
+    "on_topic": true
    },
    {
     "paper_id": "arxiv_1102.0546v2",
@@ -80,7 +83,8 @@
      "superconducting_circuits"
     ],
     "url": "https://arxiv.org/abs/1102.0546",
-    "score": 0.6519251609772783
+    "score": 0.6519251609772783,
+    "on_topic": false
    },
    {
     "paper_id": "s2_41316ba91015b955e3c390c9291387c6363ed791",
@@ -93,7 +97,8 @@
      "general"
     ],
     "url": "https://www.semanticscholar.org/paper/41316ba91015b955e3c390c9291387c6363ed791",
-    "score": 0.8193058582251032
+    "score": 0.8193058582251032,
+    "on_topic": true
    },
    {
     "paper_id": "s2_43f2f7fbca4033c35f8772303f783de9ba3ff295",
@@ -106,7 +111,8 @@
      "superconducting_circuits"
     ],
     "url": "https://www.semanticscholar.org/paper/43f2f7fbca4033c35f8772303f783de9ba3ff295",
-    "score": 0.6478025216110614
+    "score": 0.6478025216110614,
+    "on_topic": false
    },
    {
     "paper_id": "arxiv_2401.01663v1",
@@ -119,7 +125,8 @@
      "general"
     ],
     "url": "https://arxiv.org/abs/2401.01663",
-    "score": 0.8189184006609481
+    "score": 0.8189184006609481,
+    "on_topic": true
    },
    {
     "paper_id": "s2_a6f777c65b918b852f0b56caf30a50ce489f25dc",
@@ -132,7 +139,8 @@
      "general"
     ],
     "url": "https://www.semanticscholar.org/paper/a6f777c65b918b852f0b56caf30a50ce489f25dc",
-    "score": 0.7394808332648889
+    "score": 0.7394808332648889,
+    "on_topic": true
    }
   ],
   "lists": {

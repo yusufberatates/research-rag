@@ -218,15 +218,17 @@ def query_trace() -> None:
     find, ask = t["find"], t["ask"]
     lines = [ln for para in ask["answer"].splitlines() if para.strip() for ln in textwrap.wrap(para.strip(), 82)]
     panel = max(28 + 18 * len(lines), 48 + 30 * len(ask["citations"]))
-    s = Svg(1200, 546 + panel, f"What happened when research_rag was asked: {t['question']}")
+    papers = find["papers"]
+    b = 560 + 24 * len(papers)  # top of part B
+    s = Svg(1200, b + 86 + panel, f"What happened when research_rag was asked: {t['question']}")
     s.text(24, 36, "One real question, step by step", 20, weight=600)
     s.text(24, 58, f"Recorded output, not a mock-up. LLM: {t['model']} on a laptop CPU. "
-           f"Finding papers (1, 2) took {find['seconds']} s; the written answer (3) took {ask['seconds']} s.", 13, MUTED)
+           "The same question was given to two separate functions.", 13, MUTED)
     s.rect(24, 78, 1152, 46, BLUE_WASH, BLUE)
     s.text(40, 107, f"“{t['question']}”", 16, weight=600)
 
     # descent
-    s.text(24, 160, "1  Descend the tree, one choice at a time", 15, weight=600)
+    s.text(24, 160, f"A  Find papers ({find['seconds']} s): descend the tree, one choice at a time", 15, weight=600)
     steps = [{"level": "library", "name": t["library"], "options": None}, *find["steps"]]
     w = 264
     for i, step in enumerate(steps):
@@ -242,7 +244,7 @@ def query_trace() -> None:
             s.arrow([(x - 32, 211), (x - 2, 211)])
 
     # retrieval lists
-    s.text(24, 286, "2  Retrieve in three ways, then merge by rank", 15, weight=600)
+    s.text(24, 286, "Retrieve in three ways", 15, weight=600)
     widened = len(find["searched_path"]) < len(find["steps"])
     s.text(24, 306, "Papers found by each search, with their similarity to the question (0 to 1)." + (
         " The chosen topic held too few papers, so its parent was searched." if widened else ""), 12, MUTED)
@@ -262,15 +264,28 @@ def query_trace() -> None:
         if not best:
             s.text(x + 12, 364, "nothing the other two had missed", 12, MUTED)
 
+    # output of Find: the merged list; "on_topic" is added to the trace by hand
+    judged = [p["on_topic"] for p in papers if "on_topic" in p]
+    s.text(24, 502, "Output of Find: the papers merged by rank" + (
+        f", {sum(judged)} of {len(judged)} on topic (judged by hand)" if judged else ""), 15, weight=600)
+    s.rect(24, 514, 1152, 12 + 24 * len(papers))
+    for j, p in enumerate(papers):
+        y, off = 536 + j * 24, p.get("on_topic") is False
+        s.text(38, y, f"{j + 1}.", 12, MUTED)
+        s.text(62, y, clip(p["title"], 130), 12, MUTED if off else INK)
+        if off:
+            s.text(1162, y, "off topic", 12, weight=600, anchor="end")
+
     # answer
-    s.text(24, 508, "3  Answer from the retrieved excerpts, with numbered sources", 15, weight=600)
-    s.rect(24, 522, 560, panel, BLUE_WASH, BLUE)
+    s.text(24, b + 30, f"B  Ask a question ({ask['seconds']} s): an answer with numbered sources", 15, weight=600)
+    s.text(24, b + 50, "A separate run with its own search. Its sources are not the list above.", 12, MUTED)
+    s.rect(24, b + 62, 560, panel, BLUE_WASH, BLUE)
     for j, line in enumerate(lines):
-        s.text(38, 548 + j * 18, line, 13)
-    s.rect(608, 522, 568, panel)
-    s.text(622, 546, "Sources", 13, weight=600)
+        s.text(38, b + 88 + j * 18, line, 13)
+    s.rect(608, b + 62, 568, panel)
+    s.text(622, b + 86, "Sources the answer was written from", 13, weight=600)
     for j, c in enumerate(ask["citations"]):
-        y = 570 + j * 30
+        y = b + 110 + j * 30
         s.text(622, y, f"[{c['number']}]", 12, weight=600)
         s.text(652, y, f"{clip(c['title'], 78)}", 12)
         s.text(652, y + 14, f"{c['year']}, {pretty(c['field'])}", 11, MUTED)

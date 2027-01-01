@@ -85,6 +85,28 @@ def test_one_bad_paper_is_skipped(run):
     assert run(ingest)["ingested"] == 2
 
 
+def test_paper_cut_off_while_being_added_is_finished_next_time(lib, add_record, run, monkeypatch):
+    raw = lib.papers_dir / sb.SNOWBALL_TOPIC / "raw"
+    raw.mkdir(parents=True)
+    for name in ("s2_done", "s2_cut"):
+        (raw / f"{name}.pdf").write_bytes(b"%PDF-")
+    add_record("s2_done", topic=sb.SNOWBALL_TOPIC)
+    stages = []
+    for stage in ("extract_topic", "classify_topic", "index_topic"):
+        monkeypatch.setattr(sb, stage, lambda topic, show, stage=stage: stages.append(stage))
+    add_record("s2_cut", topic=sb.SNOWBALL_TOPIC, field=None)
+    run(lambda c, t: RESULT, dry_run=True)
+    assert stages == []
+    run(lambda c, t: RESULT)
+    assert stages == ["extract_topic", "classify_topic", "index_topic"]
+    cut = lib.papers_dir / sb.SNOWBALL_TOPIC / "extracted" / "s2_cut.json"
+    assert json.loads(cut.read_text())["tier"] is None  # derived from the field later
+    stages.clear()
+    add_record("s2_cut", topic=sb.SNOWBALL_TOPIC)
+    run(lambda c, t: RESULT)
+    assert stages == []
+
+
 def test_checkpoints_are_separate_per_library(lib, tmp_path, monkeypatch):
     monkeypatch.setattr(nightly, "NIGHTLY_CHECKPOINT_PATH", tmp_path / "ck.json")
     (tmp_path / "ck.json").write_text(json.dumps({"job": "snowball", "queue": ["other library"]}))

@@ -28,9 +28,11 @@ from research_rag.downloader.corpus import known_keys
 from research_rag.extractor import extract_paper
 from research_rag.indexing import add_paper_to_index
 from research_rag.paper_ids import identity_keys
+from research_rag.pipeline import classify_topic, extract_topic, index_topic
 from research_rag.storage import (
     all_extracted_json_paths,
     extracted_json_path,
+    raw_dir,
     raw_pdf_path,
     write_json,
 )
@@ -62,9 +64,36 @@ def _ingest_candidate(cand_dict: dict, tier: int) -> dict | None:
     # relevant-but-unmapped is gated at the run's --tier and would otherwise be
     # stored with that tier (e.g. a tier-2/3 paper permanently labeled tier 1).
     record["tier"] = result["tier"]
-    write_json(extracted_json_path(SNOWBALL_TOPIC, paper_id), record)
+    # The record is written last: a paper without a field there is unfinished,
+    # which is what _finish_interrupted looks for.
     add_paper_to_index(record, result["field"], result["subfield"], result["subsubfield"])
+    write_json(extracted_json_path(SNOWBALL_TOPIC, paper_id), record)
     return result
+
+
+def _finish_interrupted(nc: NightlyController) -> None:
+    """Complete papers an earlier run downloaded but did not classify. They count
+    as part of the corpus, so the citation loop would never return to them."""
+    pending = []
+    for pdf in raw_dir(SNOWBALL_TOPIC).glob("*.pdf"):
+        path = extracted_json_path(SNOWBALL_TOPIC, pdf.stem)
+        if not path.exists() or not json.loads(path.read_text(encoding="utf-8")).get("field"):
+            pending.append(pdf.stem)
+    if not pending:
+        return
+    nc.log(f"Finishing {len(pending)} paper(s) left over from an interrupted run.")
+
+    def show(stage: str, done: int, total: int, message: str) -> None:
+        if message and "(skip)" not in message:
+            nc.log(message)
+
+    extract_topic(SNOWBALL_TOPIC, show)
+    for paper_id in pending:
+        path = extracted_json_path(SNOWBALL_TOPIC, paper_id)
+        if path.exists():  # drop the provisional tier, as _ingest_candidate does
+            write_json(path, {**json.loads(path.read_text(encoding="utf-8")), "tier": None})
+    classify_topic(SNOWBALL_TOPIC, show)
+    index_topic(SNOWBALL_TOPIC, show)
 
 
 def _corpus_seed_ids() -> list[str]:
@@ -142,6 +171,8 @@ def snowball(
             "SEMANTIC_SCHOLAR_API_KEY (or data/s2_api_key.txt) for reliable snowball."
         )
     try:
+        if not dry_run:
+            _finish_interrupted(nc)
         while queue and (unlimited or ingested < max_papers):
             pid = queue.popleft()
             ref = semantic_scholar_client.paper_ref(pid)
@@ -164,6 +195,7 @@ def snowball(
                 pid = None
                 continue
             lookup_failures = 0
+            nc.log(f"Checking {len(refs)} reference(s) of {pid}; {len(queue)} paper(s) left in the queue.")
             for cand in refs:
                 if not unlimited and ingested >= max_papers:
                     break
@@ -176,12 +208,14 @@ def snowball(
                 judging = cand.paper_id
                 relevant, field = judge_relevance(cand.title, cand.abstract)
                 if not relevant:
+                    nc.log(f"  off-topic: {cand.title[:70]}")
                     judging = None
                     continue
                 # Unknown field -> assume in-scope for this run; classify_paper
                 # assigns the authoritative field/tier after ingest.
                 ctier = tier_for_field(field) if field else tier
                 if ctier > tier:
+                    nc.log(f"  outside tier {tier}: {cand.title[:70]} ({field})")
                     judging = None
                     continue
                 if dry_run:

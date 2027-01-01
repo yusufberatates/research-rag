@@ -1,0 +1,16 @@
+cff-version: 1.2.0
+message: If you use this software, please cite it as below.
+type: software
+title: "Research RAG: local research-paper search and question answering with citations"
+authors:
+  - family-names: Ateş
+    given-names: Yusuf Berat
+version: 1.0.0
+date-released: 2027-01-01
+license: MIT
+repository-code: https://github.com/yusufberatates/research-rag
+keywords:
+  - retrieval-augmented generation
+  - information retrieval
+  - local language models
+  - quantum sensing

@@ -43,6 +43,7 @@ _s2_search_down = False
 # or /paper/{id}, so cap its retries at 3 (saves ~60 s when the endpoint is down
 # for the session) while leaving refs/paper at S2_MAX_RETRIES.
 _SEARCH_MAX_RETRIES = min(S2_MAX_RETRIES, 3)
+_SEARCH_MAX_RESULTS = 100  # the API refuses a larger limit
 
 
 def reset_s2_search_status() -> None:
@@ -109,17 +110,17 @@ class SemanticScholarPaper:
 
 def _paper_from_item(item: dict) -> SemanticScholarPaper | None:
     """Build a SemanticScholarPaper from a Graph API paper object, or None if
-    it has no open-access PDF on a whitelisted domain."""
-    if not item:
+    it has no id or no open-access PDF on a whitelisted domain."""
+    if not item or not item.get("paperId"):
         return None
     oa = item.get("openAccessPdf") or {}
     pdf_url = oa.get("url") or ""
     if not pdf_url or not is_domain_allowed(pdf_url):
         return None
     external = item.get("externalIds") or {}
-    authors = [a.get("name", "") for a in item.get("authors", []) or []]
+    authors = [a["name"] for a in item.get("authors") or [] if a.get("name")]
     return SemanticScholarPaper(
-        paper_id=f"s2_{item.get('paperId')}",
+        paper_id=f"s2_{item['paperId']}",
         title=(item.get("title") or "").strip(),
         authors=authors,
         abstract=(item.get("abstract") or "").strip(),
@@ -134,13 +135,18 @@ def search(query: str, max_results: int = 20) -> list[SemanticScholarPaper]:
     if _s2_search_down:
         print("S2 search skipped (endpoint was down earlier this session; arXiv-only mode).")
         return []
-    params = {"query": query, "limit": max_results, "fields": FIELDS}
+    params = {"query": query, "limit": min(max_results, _SEARCH_MAX_RESULTS), "fields": FIELDS}
     try:
         resp = _get_with_backoff(SEARCH_URL, params=params, timeout=30, max_retries=_SEARCH_MAX_RETRIES)
     except requests.HTTPError as exc:
+        status = exc.response.status_code if exc.response is not None else None
+        if status is not None and status not in _RETRYABLE_STATUS:
+            # This request was refused; the next one may be fine.
+            print(f"S2 search failed ({status}) for '{query}'; continuing without it.")
+            return []
         _s2_search_down = True
         print(
-            f"S2 search failed ({exc.response.status_code if exc.response is not None else '?'}) "
+            f"S2 search failed ({status or '?'}) "
             "after all retries — switching to arXiv-only mode for this session. "
             "Call reset_s2_search_status() or restart to retry."
         )

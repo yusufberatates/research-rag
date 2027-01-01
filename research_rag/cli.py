@@ -478,6 +478,9 @@ def main(argv: list[str] | None = None) -> int:
     except OllamaUnavailable as exc:
         print(exc, file=sys.stderr)
         return 2
+    except KeyboardInterrupt:
+        print("\nInterrupted. Finished papers are kept; the same command continues.", file=sys.stderr)
+        return 130
     return 0
 
 

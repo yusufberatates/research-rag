@@ -26,7 +26,9 @@ def _reexec_in_venv() -> None:
     if not venv_py.exists():
         return  # no venv present; run with the current interpreter
     try:
-        if Path(sys.executable).resolve() == venv_py.resolve():
+        # Compare environments, not files: on Linux and macOS the venv's python is
+        # a link to the system one.
+        if Path(sys.prefix).resolve() == venv_py.parent.parent.resolve():
             return  # already running under the venv -- nothing to do
     except OSError:
         return

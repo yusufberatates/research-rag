@@ -18,6 +18,7 @@ Scale features:
 """
 from __future__ import annotations
 
+import xml.etree.ElementTree as ET
 from concurrent.futures import ThreadPoolExecutor, as_completed
 from dataclasses import asdict
 from pathlib import Path
@@ -87,7 +88,7 @@ def _search_candidates(
         try:
             for p in arxiv_client.search(query, max_results=max_results, categories=arxiv_categories):
                 candidates.append(asdict(p))
-        except requests.RequestException as exc:
+        except (requests.RequestException, ET.ParseError) as exc:
             print(f"Warning: arXiv search failed ({exc}); continuing without it.")
     if use_s2:
         try:

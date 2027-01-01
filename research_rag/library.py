@@ -100,11 +100,11 @@ def _library_file(slug: str) -> Path:
 
 
 def save_library(lib: Library) -> None:
+    from research_rag.storage import write_json  # storage imports this module
+
     lib.dir.mkdir(parents=True, exist_ok=True)
     lib.papers_dir.mkdir(parents=True, exist_ok=True)
-    _library_file(lib.slug).write_text(
-        json.dumps(lib.to_json(), indent=2, ensure_ascii=False), encoding="utf-8"
-    )
+    write_json(_library_file(lib.slug), lib.to_json())
     _cache[lib.slug] = lib
 
 
@@ -190,6 +190,10 @@ def create_library(
     slug = slug or slugify(name)
     if slug == DEFAULT_LIBRARY:
         raise ValueError(f"'{DEFAULT_LIBRARY}' is the built-in library; pick another name.")
+    if _library_file(slug).exists() and load_library(slug).name != name:
+        raise ValueError(
+            f"The library '{load_library(slug).name}' already uses the folder '{slug}'; pick another name."
+        )
     base = LIBRARIES_DIR / slug
     lib = Library(
         slug=slug,

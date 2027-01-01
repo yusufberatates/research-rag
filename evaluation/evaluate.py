@@ -2,7 +2,8 @@
 
     python evaluation/evaluate.py run            run every method on questions.json (resumable)
     python evaluation/evaluate.py sheet          write the blind marking sheet (HTML)
-    python evaluation/evaluate.py score MARKS    score the marks copied from the sheet
+    python evaluation/evaluate.py score NAME=MARKS [NAME=MARKS ...]
+                                                 score the marks copied from the sheet, per judge
 
 Working files go to data/evaluation, which is not in the repository: the sheet
 holds abstracts. Use the project's .venv and close the web interface first.
@@ -209,9 +210,37 @@ def interval(differences: list[float], rounds: int = 10000) -> list[float]:
     return [round(means[int(rounds * 0.025)], 3), round(means[int(rounds * 0.975) - 1], 3)]
 
 
-def score(marks_file: str) -> dict:
-    from research_rag.library import use_library
+def agreement(a: dict[str, dict[str, int]], b: dict[str, dict[str, int]]) -> dict:
+    """How far two judges agree: same mark, same side of relevant / not
+    relevant, and Cohen's kappa with linear weights (0 is chance, 1 is full)."""
+    pairs = [(a[q][p], b[q][p]) for q in a if q in b for p in a[q]]
+    n = len(pairs)
+    first, second = ([sum(pair[i] == m for pair in pairs) / n for m in range(3)] for i in (0, 1))
+    observed = sum(abs(x - y) for x, y in pairs) / n
+    chance = sum(first[x] * second[y] * abs(x - y) for x in range(3) for y in range(3))
+    return {"papers": n, "same_mark": round(sum(x == y for x, y in pairs) / n, 3),
+            "same_side": round(sum((x > 0) == (y > 0) for x, y in pairs) / n, 3),
+            "weighted_kappa": round(1 - observed / chance, 3) if chance else None}
+
+
+def score_all(judges: dict[str, str]) -> dict:
     from research_rag.storage import write_json
+
+    runs = _load(WORK / "runs.json")
+    scores = {name: score(name, path) for name, path in judges.items()}
+    names = list(scores)
+    result = {"model": runs["model"], "papers": runs["papers"], "k": K, "judges": scores,
+              "agreement": {f"{x} / {y}": agreement(scores[x]["marks"], scores[y]["marks"])
+                            for i, x in enumerate(names) for y in names[i + 1:]},
+              "routes": {q: [s["name"] for s in r["steps"]] for q, r in runs["questions"].items()},
+              "lists": {q: r["lists"] for q, r in runs["questions"].items()}}
+    write_json(RESULTS, result)
+    print("agreement", result["agreement"])
+    return result
+
+
+def score(name: str, marks_file: str) -> dict:
+    from research_rag.library import use_library
 
     spec, runs = _load(QUESTIONS), _load(WORK / "runs.json")
     marks = parse_marks(Path(marks_file).read_text(encoding="utf-8"), pool(runs))
@@ -230,6 +259,17 @@ def score(marks_file: str) -> dict:
     against = {m: interval([per_question[q]["find"]["ndcg"] - per_question[q][m]["ndcg"] for q in usable])
                for m in METHODS if m != "find"}
 
+    # Added after the first scores: Find papers often returns fewer than K papers,
+    # which costs it nDCG, so also compare the places every method always fills.
+    def top4(q: str, m: str) -> float:
+        return metrics(runs["questions"][q]["lists"][m], marks[q], 4)["ndcg"]
+
+    added_later = {
+        "papers_returned": {m: mean(len(runs["questions"][q]["lists"][m]) for q in usable) for m in METHODS},
+        "ndcg_top4": {m: mean(top4(q, m) for q in usable) for m in METHODS},
+        "find_minus_method_ndcg_top4_95": {m: interval([top4(q, "find") - top4(q, m) for q in usable])
+                                           for m in METHODS if m != "find"}}
+
     def share(q: str, depth: int) -> float:  # relevant papers that sit under the model's choice
         path = [s["name"] for s in runs["questions"][q]["steps"]][:depth]
         good = [records[p] for p, m in marks[q].items() if m]
@@ -238,22 +278,22 @@ def score(marks_file: str) -> dict:
     routing = {level: {"reached_a_relevant_paper": mean(share(q, d) > 0 for q in usable),
                        "share_of_relevant_papers": mean(share(q, d) for q in usable)}
                for d, level in ((1, "main field"), (2, "subfield"), (3, "topic"))}
-    result = {"model": runs["model"], "papers": runs["papers"], "k": K, "questions_scored": len(usable),
+    print(f"\n{name}: {len(usable)} questions")
+    result = {"questions_scored": len(usable),
               "questions_without_a_relevant_paper": sorted(set(marks) - set(usable)),
               "methods": table, "find_minus_method_ndcg_95": against, "routing": routing,
-              "per_question": per_question, "marks": marks,
-              "lists": {q: runs["questions"][q]["lists"] for q in marks}}
-    write_json(RESULTS, result)
+              "added_later": added_later,
+              "per_question": per_question, "marks": marks}
     for m, label in METHODS.items():
         print(f"{label:40}" + "".join(f"{x} {table[m][x]:.2f}  " for x in table[m]))
-    print(json.dumps({"questions": len(usable), "find minus method, nDCG 95%": against, "routing": routing}, indent=1))
+    print(json.dumps({"find minus method, nDCG 95%": against, "routing": routing}, indent=1))
     return result
 
 
 if __name__ == "__main__":
     command, *rest = sys.argv[1:] or [""]
-    if command == "score" and len(rest) == 1:
-        score(rest[0])
+    if command == "score" and rest and all("=" in r for r in rest):
+        score_all(dict(r.split("=", 1) for r in rest))
     elif command in ("run", "sheet") and not rest:
         {"run": run, "sheet": sheet}[command]()
     else:

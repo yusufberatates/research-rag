@@ -19,6 +19,12 @@ def test_metrics_by_hand():
     assert ev.metrics(["a", "c", "d"], marks, k=4)["ndcg"] == 1
 
 
+def test_agreement_by_hand():
+    a, b = {"q": {"w": 2, "x": 1, "y": 0, "z": 0}}, {"q": {"w": 2, "x": 0, "y": 0, "z": 1}}
+    # observed distance 2/4; by chance (1/4, 1/4, 1/2 for each judge) 14/16
+    assert ev.agreement(a, b) == {"papers": 4, "same_mark": 0.5, "same_side": 0.5, "weighted_kappa": round(1 - 0.5 / 0.875, 3)}
+
+
 def test_marks_must_fit_the_sheet_and_unfinished_questions_are_left_out():
     papers = {"q01": ["a", "b"], "q02": ["c", "d"]}
     assert ev.parse_marks("q01:20\nq02:1-", papers) == {"q01": {"a": 2, "b": 0}}
@@ -43,7 +49,9 @@ def test_sheet_is_blind_and_scores_come_back(lib, add_record, tmp_path, monkeypa
 
     order = ev.pool(RUNS)["q01"]
     (tmp_path / "marks.txt").write_text("q01:" + "".join({"a": "2", "b": "0", "c": "1"}[p] for p in order))
-    result = ev.score(str(tmp_path / "marks.txt"))
+    everything = ev.score_all({"person": str(tmp_path / "marks.txt"), "other": str(tmp_path / "marks.txt")})
+    assert everything["agreement"]["person / other"]["weighted_kappa"] == 1
+    result = everything["judges"]["person"]
     assert result["methods"]["find"] == {"precision": 0.25, "recall": 1.0, "ndcg": 1.0}
     assert result["methods"]["bm25"]["recall"] == 0
     assert result["routing"]["main field"] == {"reached_a_relevant_paper": 1.0, "share_of_relevant_papers": 0.5}

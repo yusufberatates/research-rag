@@ -26,6 +26,7 @@ TRACE = ROOT / "docs" / "examples" / "query_trace.json"
 
 INK, MUTED, HAIR, SURFACE, PANEL = "#191919", "#666666", "#d9d9d9", "#ffffff", "#f6f7f9"
 BLUE, BLUE_WASH = "#257de0", "#e9f2fd"
+ORANGE = "#f47230"
 FONT = "'Segoe UI', Helvetica, Arial, sans-serif"
 
 
@@ -356,6 +357,39 @@ def corpus() -> None:
     s.save("corpus.svg")
 
 
+# --------------------------------------------------------------------------- #
+# 4. The retrieval experiment
+# --------------------------------------------------------------------------- #
+def evaluation() -> None:
+    results = ROOT / "evaluation" / "results.json"
+    if not results.exists():
+        return
+    judges = json.loads(results.read_text(encoding="utf-8"))["judges"]
+    labels = {"vector": "Vector only", "vector_bm25": "Vector + keywords, no tree", "bm25": "Keywords only",
+              "find": "Find papers (tree + both)", "tree": "Tree only"}
+    names = {"author": "Judge: author", "claude": "Judge: Claude (AI)"}
+    s = Svg(1200, 452, "Ranking quality of five searches, scored by two judges")
+    s.text(24, 36, "Plain vector search ranked papers best, for both judges", 20, weight=600)
+    s.text(24, 58, "Mean nDCG of the top 8 papers over 30 questions. 1 is a perfect ranking; higher is better.", 13, MUTED)
+    for i, (judge, color) in enumerate(zip(names, (BLUE, ORANGE))):
+        s.rect(24 + i * 170, 78, 12, 12, color, color, r=3)
+        s.text(42 + i * 170, 89, names[judge], 13)
+    x0, scale = 250, 860
+    bottom = 112 + 64 * len(labels)
+    for tick in (0, 0.25, 0.5, 0.75, 1):
+        x = x0 + tick * scale
+        s.parts.append(f'<path d="M{x} 106V{bottom}" stroke="{HAIR}"/>')
+        s.text(x, bottom + 18, f"{tick:g}", 12, MUTED, anchor="middle")
+    for i, (method, label) in enumerate(labels.items()):
+        y = 116 + i * 64
+        s.text(x0 - 12, y + 25, label, 13, anchor="end")
+        for j, (judge, color) in enumerate(zip(names, (BLUE, ORANGE))):
+            value = judges[judge]["methods"][method]["ndcg"]
+            s.bar(x0, y + j * 21, value * scale, 19, color)
+            s.text(x0 + value * scale + 8, y + j * 21 + 14, f"{value:.2f}", 12)
+    s.save("evaluation.svg")
+
+
 def main() -> None:
     parser = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     parser.add_argument("--trace", metavar="QUESTION", help="re-run the example query and record its output")
@@ -365,6 +399,7 @@ def main() -> None:
     architecture()
     query_trace()
     corpus()
+    evaluation()
 
 
 if __name__ == "__main__":

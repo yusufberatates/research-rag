@@ -63,6 +63,19 @@ def test_reclassified_paper_leaves_its_old_leaf(lib, add_record, monkeypatch):
     assert taxonomy.paper_paths() == {"p1": NEW}
 
 
+def test_main_field_choice_sees_the_sorting_rule(lib, add_record, monkeypatch):
+    """It stands at the end of each seeded descriptor; without it phi4-mini did much worse."""
+    from research_rag.classifier.seed_taxonomy import SEED_FIELDS
+
+    fields = {name: {"descriptor": text, "subfields": {}} for name, text in SEED_FIELDS.items()}
+    write_json(lib.taxonomy_path, {"fields": fields})
+    prompts = []
+    monkeypatch.setattr(taxonomy, "generate", lambda p, **k: prompts.append(p) or "quantum_lidar")
+    taxonomy.classify_paper(add_record("p1"), "summary")
+    for text in SEED_FIELDS.values():
+        assert " ".join(text.split()) in " ".join(prompts[0].split())
+
+
 def test_main_fields_are_never_merged(lib, monkeypatch):
     write_json(lib.taxonomy_path, tree(optics={"lenses": {"general": ["p1"]}},
                                        radar={"arrays": {"general": ["p2"]}}))

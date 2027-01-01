@@ -51,6 +51,9 @@ DEFAULT_SUBSUBFIELD = "uncategorized"
 
 # How much of each descriptor to show the LLM when choosing among siblings.
 _CHOICE_DESCRIPTOR_CHARS = 320
+# Main fields are few and fixed, and the end of their descriptor says which papers
+# belong there, so show all of it. The limit only guards against very long ones.
+_FIELD_DESCRIPTOR_CHARS = 1500
 
 _PLACEHOLDER_VALUES = {"", "none", "n/a", "na", "unknown", "null", "new"}
 
@@ -123,11 +126,11 @@ def _truncate(text: str, limit: int = _CHOICE_DESCRIPTOR_CHARS) -> str:
     return text if len(text) <= limit else text[:limit].rsplit(" ", 1)[0] + "..."
 
 
-def _options_block(nodes: dict[str, dict]) -> str:
+def _options_block(nodes: dict[str, dict], limit: int = _CHOICE_DESCRIPTOR_CHARS) -> str:
     if not nodes:
         return "(none yet)"
     return "\n".join(
-        f"- {name}: {_truncate(node.get('descriptor', ''))}"
+        f"- {name}: {_truncate(node.get('descriptor', ''), limit)}"
         for name, node in nodes.items()
     )
 
@@ -185,8 +188,9 @@ def _choose_node(
             "If no existing option fits the paper's primary topic well, create "
             "a new category for the paper's actual main subject."
         )
+    limit = _FIELD_DESCRIPTOR_CHARS if prefer_existing else _CHOICE_DESCRIPTOR_CHARS
     prompt = (
-        f"Existing {level_label} options:\n{_options_block(nodes)}\n\n"
+        f"Existing {level_label} options:\n{_options_block(nodes, limit)}\n\n"
         f"New paper title: {title}\n"
         f"New paper summary: {summary}\n\n"
         f"Choose the single best-fitting {level_label} for this paper. "

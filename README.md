@@ -22,9 +22,14 @@ This is recorded output from the example corpus. The full record is in
 
 ![Trace of one question: the branch chosen at each level, the best hits of each of the three searches, and the generated answer beside its numbered sources](docs/images/query_trace.svg)
 
-The answer is shown exactly as the model wrote it. A model this small can misread
-or overstate a source, so treat an answer as a guide to the cited papers and check
-claims there.
+The last step down the tree went wrong here: the model picked "superconducting circuits",
+which holds few papers about Rydberg sensors. The two searches that ignore the tree found
+the right papers anyway, and all six sources of the answer are about Rydberg sensors.
+
+The answer is shown exactly as the model wrote it. Checked against the papers, it has two
+slips: "compact and portable" comes from source [5], not [1], and reference waves offset in
+frequency are used in [1] to measure amplitude and phase, not AM and FM. Treat an answer as
+a guide to the cited papers and check claims there.
 
 ## Web Interface
 
@@ -32,7 +37,7 @@ claims there.
 |---|---|
 | ![Find papers: the route through the taxonomy and a ranked paper list](docs/images/ui_find.png) | ![Ask a question: an answer with numbered citations and its sources](docs/images/ui_ask.png) |
 
-These screenshots use `qwen2.5:7b`. Checked against the cited papers, the answer on the
+The screenshots and the example above use `qwen2.5:7b`. Checked against the cited papers, the answer on the
 right is sound apart from one omission: exciting atoms to a Rydberg state takes a second
 (coupling) laser besides the probe laser. Other answers contained larger mistakes, so check
 the sources before relying on one.
@@ -103,16 +108,14 @@ graphics card:
 
 | | `qwen2.5:7b` | `phi4-mini` (3.8B) |
 |---|---|---|
-| Correct main field, 33 papers | 25 | 9 |
+| Correct main field, 33 papers (two runs) | 25, 25 | 19, 15 |
 | Correct keep/drop decision, 10 papers | 10 | 7 |
-| Time per classification | 16 s | 13 s |
+| Time to choose a main field | 17–18 s | 12 s |
 | Time per written answer | 2–5.5 min | 1.5–2 min |
 | Memory in use | 5.5 GB | 3.7 GB |
 
 This is a small check with labels set by hand before each run, not a benchmark. Both
 models often misfile review papers and microwave radar papers.
-
-The recorded question above used `phi4-mini`, the screenshots `qwen2.5:7b`.
 
 ## Installation
 

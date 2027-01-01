@@ -5,7 +5,7 @@ title: "Research RAG: local research-paper search and question answering with ci
 authors:
   - family-names: Ateş
     given-names: Yusuf Berat
-version: 1.0.0
+version: 1.0.1
 date-released: 2027-01-01
 license: MIT
 repository-code: https://github.com/yusufberatates/research-rag

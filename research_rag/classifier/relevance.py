@@ -10,6 +10,7 @@ from __future__ import annotations
 import re
 
 from research_rag.classifier.taxonomy import load_taxonomy
+from research_rag.library import active
 from research_rag.llm import generate
 
 
@@ -27,28 +28,23 @@ def _field_options(fields: dict) -> str:
 def judge_relevance(title: str, abstract: str) -> tuple[bool, str | None]:
     """Return (relevant, best_field_name). ``best_field_name`` is an existing
     top-level field, or None when the paper is off-topic."""
+    lib = active()
     fields = load_taxonomy().get("fields", {})
     prompt = (
-        "You are curating a research corpus on quantum radar, quantum "
-        "illumination, quantum sensing, and the ENABLING technologies they "
-        "depend on -- e.g. parametric amplifiers (JPA/JTWPA), squeezed and "
-        "entangled microwave/optical sources, single-photon and homodyne "
-        "detectors, Rydberg/atomic RF receivers, microwave-optical "
-        "transducers, superconducting circuits, and detection/estimation "
-        "theory.\n\n"
+        f"{lib.relevance_scope}\n\n"
         "Top-level fields:\n"
         f"{_field_options(fields)}\n\n"
         f"Candidate paper title: {title}\n"
         f"Candidate abstract: {_truncate(abstract, 600)}\n\n"
         "KEEP the paper if it concerns any of the above topics OR a component, "
         "device, method, or theory such systems rely on. Mark it off-topic "
-        "ONLY if it is clearly from an unrelated area (e.g. pure mathematics, "
-        "biology, cosmology, finance, unrelated machine learning).\n"
+        "ONLY if it is clearly from an unrelated area (e.g. "
+        f"{lib.offtopic_examples}).\n"
         "Respond in EXACTLY this format:\n"
         "RELEVANT: <yes|no>\n"
         "FIELD: <best-fitting field name from the list, or NONE>"
     )
-    raw = generate(prompt)
+    raw = generate(prompt, max_tokens=64)
     if not re.search(r"RELEVANT:\s*yes", raw, re.IGNORECASE):
         return False, None
 
@@ -59,6 +55,6 @@ def judge_relevance(title: str, abstract: str) -> tuple[bool, str | None]:
     if choice and choice != "none":
         cn = re.sub(r"[^a-z0-9]+", "_", choice).strip("_")
         for name in fields:
-            if cn == name or cn in name or name in cn:
+            if cn and (cn in name or name in cn):
                 return True, name
     return True, None

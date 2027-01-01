@@ -21,7 +21,8 @@ from research_rag.config import (
     SEMANTIC_SCHOLAR_API_KEY,
     SEMANTIC_SCHOLAR_REQUEST_DELAY_SECONDS,
 )
-from research_rag.security import assert_domain_allowed, is_domain_allowed
+from research_rag.paper_ids import arxiv_id_from_paper_id
+from research_rag.security import guarded_get, is_domain_allowed
 
 from .rate_limit import s2_limiter
 
@@ -68,7 +69,7 @@ def _get_with_backoff(
     attempts = (max_retries if max_retries is not None else S2_MAX_RETRIES) if S2_BACKOFF_ENABLED else 0
     for attempt in range(attempts + 1):
         s2_limiter.acquire()
-        resp = requests.get(url, params=params, timeout=timeout, headers=_headers())
+        resp = guarded_get(url, params=params, timeout=timeout, headers=_headers())
         if resp.status_code not in _RETRYABLE_STATUS or attempt == attempts:
             resp.raise_for_status()
             return resp
@@ -130,7 +131,6 @@ def _paper_from_item(item: dict) -> SemanticScholarPaper | None:
 
 def search(query: str, max_results: int = 20) -> list[SemanticScholarPaper]:
     global _s2_search_down
-    assert_domain_allowed(SEARCH_URL)
     if _s2_search_down:
         print("S2 search skipped (endpoint was down earlier this session; arXiv-only mode).")
         return []
@@ -149,7 +149,7 @@ def search(query: str, max_results: int = 20) -> list[SemanticScholarPaper]:
 
     data = resp.json()
     papers: list[SemanticScholarPaper] = []
-    for item in data.get("data", []):
+    for item in data.get("data") or []:
         paper = _paper_from_item(item)
         if paper is not None:
             papers.append(paper)
@@ -163,33 +163,26 @@ def get_references(paper_ref: str, limit: int = 50) -> list[SemanticScholarPaper
     Semantic Scholar paper id. Only references with an open-access PDF on a
     whitelisted domain are returned; the rest are dropped (snowball can only
     ingest what it is allowed to fetch).
+
+    A paper Semantic Scholar does not know (400/404) has no references. Any other
+    failure is raised: "could not ask" must not pass for "cites nothing".
     """
     url = f"{PAPER_URL}/{paper_ref}/references"
-    assert_domain_allowed(url)
     params = {"fields": FIELDS, "limit": limit}
     try:
         resp = _get_with_backoff(url, params=params, timeout=30)
-    except requests.RequestException:
-        return []
+    except requests.HTTPError as exc:
+        if exc.response is not None and exc.response.status_code in (400, 404):
+            return []
+        raise
     time.sleep(SEMANTIC_SCHOLAR_REQUEST_DELAY_SECONDS)
 
     out: list[SemanticScholarPaper] = []
-    for row in resp.json().get("data", []):
+    for row in resp.json().get("data") or []:  # null for some papers
         paper = _paper_from_item(row.get("citedPaper") or {})
         if paper is not None:
             out.append(paper)
     return out
-
-
-def arxiv_ref(paper_id: str) -> str | None:
-    """Convert an internal arxiv_<id> paper_id into an 'ARXIV:<id>' ref for
-    the Graph API, or None if it is not an arXiv id.
-
-    Kept for callers that only handle arXiv ids; new code should prefer
-    ``paper_ref`` which also resolves Semantic-Scholar-sourced ids."""
-    if paper_id.startswith("arxiv_"):
-        return "ARXIV:" + paper_id[len("arxiv_"):].split("v")[0]
-    return None
 
 
 def paper_ref(paper_id: str) -> str | None:
@@ -208,8 +201,9 @@ def paper_ref(paper_id: str) -> str | None:
     for further citation expansion. Any other id shape returns None so the
     caller can log and skip it rather than fetch the wrong reference list.
     """
-    if paper_id.startswith("arxiv_"):
-        return "ARXIV:" + paper_id[len("arxiv_"):].split("v")[0]
+    arxiv_id = arxiv_id_from_paper_id(paper_id)
+    if arxiv_id:
+        return f"ARXIV:{arxiv_id}"
     if paper_id.startswith("s2_"):
         return paper_id[len("s2_"):].strip() or None
     return None

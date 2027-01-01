@@ -1,0 +1,103 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 712" width="1200" height="712" role="img" font-family="'Segoe UI', Helvetica, Arial, sans-serif">
+<title>research_rag architecture: corpus building and question answering</title>
+<defs><marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#666666"/></marker></defs>
+<rect width="1200" height="712" fill="#ffffff"/>
+<text x="24" y="36" font-size="20" fill="#191919" font-weight="600" text-anchor="start">How research_rag works</text>
+<text x="24" y="58" font-size="13" fill="#666666" font-weight="400" text-anchor="start">Papers are fetched from the internet; every model and every index runs on your own machine.</text>
+<rect x="916" y="24" width="14" height="14" rx="3" fill="#e9f2fd" stroke="#257de0"/>
+<text x="938" y="36" font-size="12" fill="#666666" font-weight="400" text-anchor="start">step decided or written by the LLM</text>
+<rect x="916" y="46" width="14" height="14" rx="3" fill="#ffffff" stroke="#b5b5b5"/>
+<text x="938" y="58" font-size="12" fill="#666666" font-weight="400" text-anchor="start">no LLM: rules, embeddings, search</text>
+<rect x="24" y="84" width="156" height="186" rx="10" fill="#f6f7f9" stroke="#b5b5b5" stroke-dasharray="5 4"/>
+<text x="34" y="108" font-size="11" fill="#666666" font-weight="600" text-anchor="start">INTERNET</text>
+<rect x="32" y="120" width="140" height="56" rx="8" fill="#ffffff" stroke="#b5b5b5"/>
+<text x="44" y="143" font-size="14" fill="#191919" font-weight="600" text-anchor="start">arXiv</text>
+<text x="44" y="163" font-size="12" fill="#666666" font-weight="400" text-anchor="start">search, PDFs</text>
+<rect x="32" y="190" width="140" height="56" rx="8" fill="#ffffff" stroke="#b5b5b5"/>
+<text x="44" y="213" font-size="14" fill="#191919" font-weight="600" text-anchor="start">Semantic Scholar</text>
+<text x="44" y="233" font-size="12" fill="#666666" font-weight="400" text-anchor="start">search, citations</text>
+<text x="34" y="296" font-size="12" fill="#666666" font-weight="400" text-anchor="start">Snowball mode sends</text>
+<text x="34" y="313" font-size="12" fill="#666666" font-weight="400" text-anchor="start">each new paper&#x27;s</text>
+<text x="34" y="330" font-size="12" fill="#666666" font-weight="400" text-anchor="start">references back</text>
+<text x="34" y="347" font-size="12" fill="#666666" font-weight="400" text-anchor="start">through the gate.</text>
+<rect x="200" y="84" width="976" height="604" rx="10" fill="none" stroke="#b5b5b5" stroke-dasharray="5 4"/>
+<text x="216" y="108" font-size="11" fill="#666666" font-weight="600" text-anchor="start">YOUR MACHINE</text>
+<text x="216" y="134" font-size="15" fill="#191919" font-weight="600" text-anchor="start">1  Build the corpus, once per paper</text>
+<rect x="216" y="150" width="172" height="96" rx="8" fill="#e9f2fd" stroke="#257de0"/>
+<text x="228" y="173" font-size="14" fill="#191919" font-weight="600" text-anchor="start">Relevance gate</text>
+<text x="228" y="193" font-size="12" fill="#666666" font-weight="400" text-anchor="start">reads title + abstract,</text>
+<text x="228" y="210" font-size="12" fill="#666666" font-weight="400" text-anchor="start">drops off-topic papers</text>
+<text x="228" y="227" font-size="12" fill="#666666" font-weight="400" text-anchor="start">before download</text>
+<rect x="407" y="150" width="172" height="96" rx="8" fill="#ffffff" stroke="#b5b5b5"/>
+<text x="419" y="173" font-size="14" fill="#191919" font-weight="600" text-anchor="start">Guarded download</text>
+<text x="419" y="193" font-size="12" fill="#666666" font-weight="400" text-anchor="start">allowed hosts only, also</text>
+<text x="419" y="210" font-size="12" fill="#666666" font-weight="400" text-anchor="start">after redirects; real PDFs</text>
+<text x="419" y="227" font-size="12" fill="#666666" font-weight="400" text-anchor="start">only; SHA-256 log</text>
+<rect x="598" y="150" width="172" height="96" rx="8" fill="#ffffff" stroke="#b5b5b5"/>
+<text x="610" y="173" font-size="14" fill="#191919" font-weight="600" text-anchor="start">Extract text</text>
+<text x="610" y="193" font-size="12" fill="#666666" font-weight="400" text-anchor="start">PyMuPDF text layer,</text>
+<text x="610" y="210" font-size="12" fill="#666666" font-weight="400" text-anchor="start">OCR for scanned pages</text>
+<rect x="789" y="150" width="172" height="96" rx="8" fill="#e9f2fd" stroke="#257de0"/>
+<text x="801" y="173" font-size="14" fill="#191919" font-weight="600" text-anchor="start">Summarize + classify</text>
+<text x="801" y="193" font-size="12" fill="#666666" font-weight="400" text-anchor="start">field, then subfield,</text>
+<text x="801" y="210" font-size="12" fill="#666666" font-weight="400" text-anchor="start">then leaf; may add new</text>
+<text x="801" y="227" font-size="12" fill="#666666" font-weight="400" text-anchor="start">subfields and leaves</text>
+<rect x="980" y="150" width="172" height="96" rx="8" fill="#ffffff" stroke="#b5b5b5"/>
+<text x="992" y="173" font-size="14" fill="#191919" font-weight="600" text-anchor="start">Chunk + embed</text>
+<text x="992" y="193" font-size="12" fill="#666666" font-weight="400" text-anchor="start">800-token chunks,</text>
+<text x="992" y="210" font-size="12" fill="#666666" font-weight="400" text-anchor="start">nomic-embed-text,</text>
+<text x="992" y="227" font-size="12" fill="#666666" font-weight="400" text-anchor="start">tagged with the path</text>
+<path d="M180 198.0 L214 198.0" fill="none" stroke="#666666" stroke-width="1.5" stroke-linejoin="round" marker-end="url(#arrow)"/>
+<path d="M388 198.0 L405 198.0" fill="none" stroke="#666666" stroke-width="1.5" stroke-linejoin="round" marker-end="url(#arrow)"/>
+<path d="M579 198.0 L596 198.0" fill="none" stroke="#666666" stroke-width="1.5" stroke-linejoin="round" marker-end="url(#arrow)"/>
+<path d="M770 198.0 L787 198.0" fill="none" stroke="#666666" stroke-width="1.5" stroke-linejoin="round" marker-end="url(#arrow)"/>
+<path d="M961 198.0 L978 198.0" fill="none" stroke="#666666" stroke-width="1.5" stroke-linejoin="round" marker-end="url(#arrow)"/>
+<rect x="216" y="306" width="363" height="92" rx="14" fill="#f6f7f9" stroke="#8c8c8c"/>
+<text x="230" y="334" font-size="14" fill="#191919" font-weight="600" text-anchor="start">Paper records (JSON)</text>
+<text x="230" y="356" font-size="12" fill="#666666" font-weight="400" text-anchor="start">title, authors, year, full text, summary,</text>
+<text x="230" y="373" font-size="12" fill="#666666" font-weight="400" text-anchor="start">and the taxonomy path assigned to the paper</text>
+<rect x="598" y="306" width="363" height="92" rx="14" fill="#f6f7f9" stroke="#8c8c8c"/>
+<text x="612" y="334" font-size="14" fill="#191919" font-weight="600" text-anchor="start">Taxonomy tree (JSON)</text>
+<text x="612" y="356" font-size="12" fill="#666666" font-weight="400" text-anchor="start">field &gt; subfield &gt; leaf; every node carries a short</text>
+<text x="612" y="373" font-size="12" fill="#666666" font-weight="400" text-anchor="start">written descriptor, so routing never re-reads papers</text>
+<rect x="980" y="306" width="172" height="92" rx="14" fill="#f6f7f9" stroke="#8c8c8c"/>
+<text x="994" y="334" font-size="14" fill="#191919" font-weight="600" text-anchor="start">Vector store (Qdrant)</text>
+<text x="994" y="356" font-size="12" fill="#666666" font-weight="400" text-anchor="start">chunks + embeddings,</text>
+<text x="994" y="373" font-size="12" fill="#666666" font-weight="400" text-anchor="start">filterable by path</text>
+<path d="M638 246 L638 276 L527 276 L527 304" fill="none" stroke="#666666" stroke-width="1.5" stroke-linejoin="round" marker-end="url(#arrow)"/>
+<path d="M875.0 246 L875.0 304" fill="none" stroke="#666666" stroke-width="1.5" stroke-linejoin="round" marker-end="url(#arrow)"/>
+<path d="M1066.0 246 L1066.0 304" fill="none" stroke="#666666" stroke-width="1.5" stroke-linejoin="round" marker-end="url(#arrow)"/>
+<text x="216" y="444" font-size="15" fill="#191919" font-weight="600" text-anchor="start">2  Answer a question</text>
+<rect x="216" y="512" width="132" height="78" rx="8" fill="#ffffff" stroke="#b5b5b5"/>
+<text x="228" y="535" font-size="14" fill="#191919" font-weight="600" text-anchor="start">Question</text>
+<text x="228" y="555" font-size="12" fill="#666666" font-weight="400" text-anchor="start">from the web UI</text>
+<text x="228" y="572" font-size="12" fill="#666666" font-weight="400" text-anchor="start">or command line</text>
+<rect x="396" y="460" width="262" height="62" rx="8" fill="#e9f2fd" stroke="#257de0"/>
+<text x="408" y="483" font-size="14" fill="#191919" font-weight="600" text-anchor="start">Route down the tree</text>
+<text x="408" y="503" font-size="12" fill="#666666" font-weight="400" text-anchor="start">compares descriptors level by level</text>
+<path d="M348 551 L372 551 L372 491.0 L394 491.0" fill="none" stroke="#666666" stroke-width="1.5" stroke-linejoin="round" marker-end="url(#arrow)"/>
+<path d="M658 491.0 L682 491.0 L682 551 L704 551" fill="none" stroke="#666666" stroke-width="1.5" stroke-linejoin="round" marker-end="url(#arrow)"/>
+<rect x="396" y="534" width="262" height="62" rx="8" fill="#ffffff" stroke="#b5b5b5"/>
+<text x="408" y="557" font-size="14" fill="#191919" font-weight="600" text-anchor="start">Search all chunks</text>
+<text x="408" y="577" font-size="12" fill="#666666" font-weight="400" text-anchor="start">catches papers filed in another branch</text>
+<path d="M348 551 L372 551 L372 565.0 L394 565.0" fill="none" stroke="#666666" stroke-width="1.5" stroke-linejoin="round" marker-end="url(#arrow)"/>
+<path d="M658 565.0 L682 565.0 L682 551 L704 551" fill="none" stroke="#666666" stroke-width="1.5" stroke-linejoin="round" marker-end="url(#arrow)"/>
+<rect x="396" y="608" width="262" height="62" rx="8" fill="#ffffff" stroke="#b5b5b5"/>
+<text x="408" y="631" font-size="14" fill="#191919" font-weight="600" text-anchor="start">Keyword search (BM25)</text>
+<text x="408" y="651" font-size="12" fill="#666666" font-weight="400" text-anchor="start">catches exact terms and acronyms</text>
+<path d="M348 551 L372 551 L372 639.0 L394 639.0" fill="none" stroke="#666666" stroke-width="1.5" stroke-linejoin="round" marker-end="url(#arrow)"/>
+<path d="M658 639.0 L682 639.0 L682 551 L704 551" fill="none" stroke="#666666" stroke-width="1.5" stroke-linejoin="round" marker-end="url(#arrow)"/>
+<rect x="706" y="508" width="186" height="86" rx="8" fill="#ffffff" stroke="#b5b5b5"/>
+<text x="718" y="531" font-size="14" fill="#191919" font-weight="600" text-anchor="start">Rank fusion</text>
+<text x="718" y="551" font-size="12" fill="#666666" font-weight="400" text-anchor="start">merges the three lists,</text>
+<text x="718" y="568" font-size="12" fill="#666666" font-weight="400" text-anchor="start">favors core-field papers,</text>
+<text x="718" y="585" font-size="12" fill="#666666" font-weight="400" text-anchor="start">keeps 9 chunks at most</text>
+<path d="M892 551 L914 551" fill="none" stroke="#666666" stroke-width="1.5" stroke-linejoin="round" marker-end="url(#arrow)"/>
+<rect x="916" y="494" width="244" height="114" rx="8" fill="#e9f2fd" stroke="#257de0"/>
+<text x="928" y="517" font-size="14" fill="#191919" font-weight="600" text-anchor="start">Write the answer</text>
+<text x="928" y="537" font-size="12" fill="#666666" font-weight="400" text-anchor="start">sees only the retrieved excerpts,</text>
+<text x="928" y="554" font-size="12" fill="#666666" font-weight="400" text-anchor="start">numbered by paper; the answer</text>
+<text x="928" y="571" font-size="12" fill="#666666" font-weight="400" text-anchor="start">cites [1], [2] and the same numbers</text>
+<text x="928" y="588" font-size="12" fill="#666666" font-weight="400" text-anchor="start">head the source list</text>
+<path d="M658 398 L658 428 L560 428 L560 458" fill="none" stroke="#666666" stroke-width="1.5" stroke-linejoin="round" marker-end="url(#arrow)"/>
+</svg>

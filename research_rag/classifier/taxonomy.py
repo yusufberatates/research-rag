@@ -37,8 +37,9 @@ import json
 import re
 import threading
 
-from research_rag.config import TAXONOMY_PATH
+from research_rag.library import active
 from research_rag.llm import generate
+from research_rag.storage import write_json
 
 from .seed_taxonomy import seeded_tree, tier_for_field
 
@@ -66,17 +67,16 @@ _MAX_NEW_NAME_CHARS = 64
 # Persistence
 # --------------------------------------------------------------------------- #
 def load_taxonomy() -> dict:
-    if TAXONOMY_PATH.exists():
-        data = json.loads(TAXONOMY_PATH.read_text(encoding="utf-8"))
+    path = active().taxonomy_path
+    if path.exists():
+        data = json.loads(path.read_text(encoding="utf-8"))
         if data.get("fields"):
             return data
     return seeded_tree()
 
 
 def save_taxonomy(taxonomy: dict) -> None:
-    TAXONOMY_PATH.write_text(
-        json.dumps(taxonomy, indent=2, ensure_ascii=False), encoding="utf-8"
-    )
+    write_json(active().taxonomy_path, taxonomy)
 
 
 def ensure_seeded() -> dict:
@@ -193,7 +193,7 @@ def _choose_node(
         f"{reuse_clause} {new_clause}\n"
         "Reply with ONLY the chosen name (or the 'NEW: ...' form), nothing else."
     )
-    raw = generate(prompt).strip()
+    raw = generate(prompt, max_tokens=64).strip()
 
     m = re.search(r"NEW\s*:\s*(.+)", raw, re.IGNORECASE)
     if m and allow_new:
@@ -215,6 +215,21 @@ def _choose_node(
     if nodes:
         return next(iter(nodes)), False
     return (DEFAULT_SUBFIELD if level_label == "subfield" else DEFAULT_SUBSUBFIELD), True
+
+
+def _detach_elsewhere(taxonomy: dict, paper_id: str, keep: tuple[str, str, str]) -> bool:
+    """Remove ``paper_id`` from every leaf except ``keep``. A paper lives in
+    exactly one leaf; without this, classifying it again left it in both the
+    old and the new one. Returns True if anything was removed."""
+    removed = False
+    for field, fdata in taxonomy.get("fields", {}).items():
+        for subfield, sdata in (fdata.get("subfields") or {}).items():
+            for subsub, ssdata in (sdata.get("subsubfields") or {}).items():
+                ids = ssdata.get("paper_ids", [])
+                if paper_id in ids and (field, subfield, subsub) != keep:
+                    ids.remove(paper_id)
+                    removed = True
+    return removed
 
 
 def _generate_descriptor(name: str, level_label: str, summary: str) -> str:
@@ -284,6 +299,7 @@ def classify_paper(record: dict, summary: str) -> dict:
 
         if paper_id not in ssdata["paper_ids"]:
             ssdata["paper_ids"].append(paper_id)
+        _detach_elsewhere(taxonomy, paper_id, (field, subfield, subsub))
 
         save_taxonomy(taxonomy)
 
@@ -351,6 +367,8 @@ def attach_existing(record: dict) -> bool:
         paper_ids = ssdata.setdefault("paper_ids", [])
         if paper_id not in paper_ids:
             paper_ids.append(paper_id)
+            changed = True
+        if _detach_elsewhere(taxonomy, paper_id, (field, subfield, subsub)):
             changed = True
 
         if changed:
@@ -456,9 +474,11 @@ def _consolidate_level(nodes: dict[str, dict], level: int) -> dict[str, dict]:
             if node.get(ckey):
                 node[ckey] = _consolidate_level(node[ckey], level + 1)
 
-    level_label = {0: "main field", 1: "subfield", 2: "sub-subfield"}[level]
-    # Only consider merging siblings that actually contain papers; empty
-    # scaffolding (e.g. unused seeded top-level fields) is left intact.
+    if level == 0:
+        return nodes  # main fields are the library's fixed structure; never merged
+
+    level_label = {1: "subfield", 2: "sub-subfield"}[level]
+    # Only consider merging siblings that actually contain papers.
     candidates = {n: node for n, node in nodes.items() if _node_has_papers(node, level)}
     groups = _ask_merge_groups(level_label, candidates) if len(candidates) >= 2 else []
     if not groups:

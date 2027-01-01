@@ -11,9 +11,14 @@ Subcommands:
   taxonomy                          show the current field tree
   consolidate_taxonomy              merge semantically similar sibling nodes
   reset_taxonomy                    overwrite taxonomy with the seeded 7 fields
-  rebuild_taxonomy                  re-attach classified records to the tree
+  rebuild_taxonomy                  make tree and index agree with the classified records
   reclassify                        re-run classification over the whole corpus
   reset_index                       drop the local vector store collection
+  libraries                         list libraries (separate per-domain corpora)
+  new_library --preset P            create a library from a preset (optics, condensed_matter)
+  ui                                open the web interface
+
+Every command acts on one library: --library <slug> (default quantum_radar).
 """
 from __future__ import annotations
 
@@ -23,122 +28,54 @@ import sys
 from pathlib import Path
 
 from research_rag.classifier import (
-    attach_existing,
     classify_paper,
-    consolidate_taxonomy,
     load_taxonomy,
-    paper_paths,
     reset_to_seed,
     summarize_paper,
 )
-from research_rag.downloader import download_topic
-from research_rag.extractor import extract_paper
-from research_rag.indexing import add_paper_to_index
+from research_rag.indexing import add_paper_to_index, retag_paper
 from research_rag.ingest import NightlyController, snowball
+from research_rag.library import (
+    DEFAULT_LIBRARY,
+    active,
+    library_slugs,
+    list_libraries,
+    paper_count,
+    set_active,
+)
+from research_rag.pipeline import (
+    classify_topic,
+    consolidate_and_retag,
+    download_stage,
+    extract_topic,
+    index_topic,
+    sync_with_records,
+)
+from research_rag.llm import OllamaUnavailable, ensure_available
 from research_rag.query import answer_question
-from research_rag.storage import all_extracted_json_paths, extracted_dir, raw_dir
-
-
-def _iter_raw_pdfs(topic: str) -> list[Path]:
-    return sorted(raw_dir(topic).glob("*.pdf"))
-
-
-def _iter_extracted_records(topic: str) -> list[dict]:
-    records = []
-    for p in sorted(extracted_dir(topic).glob("*.json")):
-        records.append(json.loads(p.read_text(encoding="utf-8")))
-    return records
+from research_rag.storage import all_extracted_json_paths, write_json
 
 
 def cmd_download(args: argparse.Namespace) -> None:
-    results = download_topic(
+    download_stage(
         args.topic,
         query=args.query,
         max_results=args.max_results,
         tier=getattr(args, "tier", None),
-        relevance_gate=getattr(args, "gate", False),
+        gate=getattr(args, "gate", False),
     )
-    print(f"Downloaded {len(results)} papers for topic '{args.topic}'.")
-    for r in results:
-        print(f"  - {r['title']} [{r['source']}]")
 
 
 def cmd_extract(args: argparse.Namespace) -> None:
-    pdfs = _iter_raw_pdfs(args.topic)
-    if not pdfs:
-        print(f"No raw PDFs found for topic '{args.topic}'. Run 'download' first.")
-        return
-    for pdf_path in pdfs:
-        paper_id = pdf_path.stem
-        record = extract_paper(pdf_path, args.topic, paper_id)
-        print(f"Extracted: {record['title']} ({record['num_pages']} pages, ocr={record['ocr_used']})")
+    extract_topic(args.topic)
 
 
 def cmd_classify(args: argparse.Namespace) -> None:
-    records = _iter_extracted_records(args.topic)
-    if not records:
-        print(f"No extracted papers found for topic '{args.topic}'. Run 'extract' first.")
-        return
-    for record in records:
-        # Resumable: skip papers already classified (so a re-run continues).
-        # Still re-attach to the taxonomy tree, which may be out of sync with
-        # the record (e.g. after reset_taxonomy) -- cheap no-op when present.
-        if record.get("field") and record.get("tier") is not None:
-            reattached = attach_existing(record)
-            note = " (re-attached to taxonomy)" if reattached else ""
-            print(f"Already classified: {record['title']} (skip){note}")
-            continue
-        summary = summarize_paper(record)
-        result = classify_paper(record, summary)
-        record["summary"] = summary
-        record["field"] = result["field"]
-        record["subfield"] = result["subfield"]
-        record["subsubfield"] = result["subsubfield"]
-        # An explicit tier set at download time wins; otherwise derive from field.
-        if record.get("tier") is None:
-            record["tier"] = result["tier"]
-        out_path = extracted_dir(args.topic) / f"{record['paper_id']}.json"
-        out_path.write_text(json.dumps(record, indent=2, ensure_ascii=False), encoding="utf-8")
-        print(
-            f"Classified: {record['title']} -> "
-            f"{result['field']} / {result['subfield']} / {result['subsubfield']} "
-            f"(tier {record['tier']})"
-        )
+    classify_topic(args.topic)
 
 
 def cmd_index(args: argparse.Namespace) -> None:
-    records = _iter_extracted_records(args.topic)
-    if not records:
-        print(f"No extracted papers found for topic '{args.topic}'. Run 'extract'/'classify' first.")
-        return
-    # Resumable: skip papers already embedded (so a re-run continues).
-    from research_rag.stats import _indexed_paper_ids
-
-    already_indexed, _ = _indexed_paper_ids()
-    skipped = 0
-    for record in records:
-        if record["paper_id"] in already_indexed:
-            print(f"Already indexed: {record['title']} (skip)")
-            continue
-        # Never invent a field for an unclassified record. A silent fallback to
-        # supporting_quantum_optics/uncategorized tags chunks with a path that
-        # exists in NO taxonomy node, so the hierarchical router can never
-        # retrieve the paper -- it looks "indexed" but is invisible to queries.
-        # Skip it loudly so classification failures surface instead of hiding.
-        field = record.get("field")
-        if not field:
-            skipped += 1
-            print(f"Not classified, skipping (run 'classify' first): {record['title']}")
-            continue
-        subfield = record.get("subfield") or "uncategorized"
-        subsubfield = record.get("subsubfield") or "uncategorized"
-        add_paper_to_index(record, field, subfield, subsubfield)
-        print(f"Indexed: {record['title']} ({field} / {subfield} / {subsubfield})")
-    if skipped:
-        print(
-            f"Skipped {skipped} unclassified paper(s). Run "
-            f"'classify {args.topic}', then re-run 'index {args.topic}'."
-        )
+    index_topic(args.topic)
 
 
 def cmd_pipeline(args: argparse.Namespace) -> None:
@@ -147,7 +84,8 @@ def cmd_pipeline(args: argparse.Namespace) -> None:
     cmd_classify(args)
     cmd_index(args)
     print("\n=== Auto-consolidating taxonomy (merging redundant sibling nodes) ===")
-    result = consolidate_taxonomy()
+    # Also re-tags records and index chunks: a merge changes papers' paths.
+    result = consolidate_and_retag(on_progress=lambda *_: None)
     b = result.get("before", {})
     a = result.get("after",  {})
     delta_ss = b.get("subsubfields", 0) - a.get("subsubfields", 0)
@@ -166,12 +104,12 @@ def _print_result(result: dict) -> None:
     print("\n=== Citations ===")
     if not result["citations"]:
         print("(no sources retrieved)")
-    for c in result["citations"]:
+    for c in result["citations"]:  # numbered to match the [N] markers in the answer
         path = " / ".join(
             x for x in (c.get("field"), c.get("subfield"), c.get("subsubfield")) if x
         )
         url_part = f"\n      {c['url']}" if c.get("url") else ""
-        print(f"  - {c['title']} — {c['authors']} ({c['year']})  [{path}]{url_part}")
+        print(f"  [{c['number']}] {c['title']} — {c['authors']} ({c['year'] or 'n.d.'})  ({path}){url_part}")
 
 
 def cmd_query(args: argparse.Namespace) -> None:
@@ -201,7 +139,7 @@ def cmd_chat(args: argparse.Namespace) -> None:
             print("   Sources:")
             for c in result["citations"]:
                 url_part = f"  <{c['url']}>" if c.get("url") else ""
-                print(f"     - {c['title']} ({c['year']}){url_part}")
+                print(f"     [{c['number']}] {c['title']} ({c['year'] or 'n.d.'}){url_part}")
         print()
         history.append((question, result["answer"]))
 
@@ -229,36 +167,51 @@ def cmd_taxonomy(args: argparse.Namespace) -> None:
 
 
 def cmd_consolidate(args: argparse.Namespace) -> None:
-    result = consolidate_taxonomy()
-    print("Consolidated taxonomy.")
-    print(f"  before: {result['before']}")
-    print(f"  after:  {result['after']}")
+    # Merging nodes changes papers' paths, so re-tag records + index chunks too.
+    consolidate_and_retag()
 
-    # Re-tag papers whose field/subfield/sub-subfield path changed as a result
-    # of the merge, both in their extracted records and in the vector index.
-    paths = paper_paths()
-    retagged = 0
-    for json_path in all_extracted_json_paths():
-        record = json.loads(json_path.read_text(encoding="utf-8"))
-        pid = record.get("paper_id")
-        if pid not in paths:
+
+def cmd_libraries(args: argparse.Namespace) -> None:
+    current = active().slug
+    for lib in list_libraries():
+        marker = "*" if lib.slug == current else " "
+        cats = f"  arXiv: {', '.join(lib.arxiv_categories)}" if lib.arxiv_categories else ""
+        print(f"{marker} {lib.slug}  [{paper_count(lib)} papers]  {lib.name}{cats}")
+    from research_rag.library_presets import PRESETS
+
+    missing = [k for k in PRESETS if k not in {l.slug for l in list_libraries()}]
+    if missing:
+        print(f"\nPresets not created yet: {', '.join(missing)}  (new_library --preset <name>)")
+
+
+def cmd_new_library(args: argparse.Namespace) -> None:
+    from research_rag.library_presets import create_from_preset
+
+    lib = create_from_preset(args.preset)
+    print(f"Created library '{lib.slug}' ({lib.name}) with {len(lib.seed_fields)} main fields.")
+    print(f"Fetch papers: python main.py --library {lib.slug} pipeline \"<topic>\" --gate")
+
+
+def cmd_ui(args: argparse.Namespace) -> None:
+    import os
+    import subprocess
+
+    root = Path(__file__).resolve().parent.parent
+    app = Path(__file__).resolve().parent / "ui" / "app.py"
+    env = {**os.environ, "PYTHONPATH": str(root)}
+    cmd = [
+        sys.executable, "-m", "streamlit", "run", str(app),
+        "--server.address", "127.0.0.1",
+        "--server.port", str(args.port),
+        "--browser.gatherUsageStats", "false",
+    ]
+    print(f"Starting the research_rag UI at http://127.0.0.1:{args.port}  (Ctrl+C to stop)")
+    child = subprocess.Popen(cmd, cwd=str(root), env=env)
+    while True:  # on Ctrl+C let the UI close the vector store itself
+        try:
+            raise SystemExit(child.wait())
+        except KeyboardInterrupt:
             continue
-        field, subfield, subsubfield = paths[pid]
-        current = (record.get("field"), record.get("subfield"), record.get("subsubfield"))
-        if current == (field, subfield, subsubfield):
-            continue
-        record["field"], record["subfield"], record["subsubfield"] = (
-            field,
-            subfield,
-            subsubfield,
-        )
-        json_path.write_text(
-            json.dumps(record, indent=2, ensure_ascii=False), encoding="utf-8"
-        )
-        add_paper_to_index(record, field, subfield, subsubfield)  # upsert: re-tags chunks
-        retagged += 1
-        print(f"  re-tagged: {record.get('title', pid)} -> {field} / {subfield} / {subsubfield}")
-    print(f"Re-tagged {retagged} paper(s).")
 
 
 def cmd_pipeline_stats(args: argparse.Namespace) -> None:
@@ -269,7 +222,7 @@ def cmd_pipeline_stats(args: argparse.Namespace) -> None:
 
 def cmd_reset_taxonomy(args: argparse.Namespace) -> None:
     reset_to_seed()
-    print("Taxonomy reset to the 7 seeded top-level fields.")
+    print(f"Taxonomy reset to the {len(active().seed_fields)} seeded top-level fields.")
 
 
 def cmd_reclassify(args: argparse.Namespace) -> None:
@@ -301,12 +254,11 @@ def cmd_reclassify(args: argparse.Namespace) -> None:
         record["summary"] = summary
         record["field"], record["subfield"], record["subsubfield"] = new
         record["tier"] = result["tier"]
-        json_path.write_text(
-            json.dumps(record, indent=2, ensure_ascii=False), encoding="utf-8"
-        )
+        write_json(json_path, record)
         changed = new != old
         if changed:
-            add_paper_to_index(record, *new)  # re-tag chunks (embeds if missing)
+            if not retag_paper(record, *new):
+                add_paper_to_index(record, *new)
             retagged += 1
         print(
             f"[{i}/{total}] {' / '.join(new)}"
@@ -316,24 +268,17 @@ def cmd_reclassify(args: argparse.Namespace) -> None:
 
 
 def cmd_rebuild_taxonomy(args: argparse.Namespace) -> None:
-    """Repopulate the taxonomy tree from already-classified extracted records.
+    """Make the taxonomy tree and the vector index agree with the classified
+    records.
 
-    Repairs a tree that has fallen out of sync with the corpus (e.g. after a
-    reset_taxonomy while records kept their classification) without
-    re-downloading, re-extracting, or re-running the LLM classifier."""
-    seen = changed = 0
-    for json_path in all_extracted_json_paths():
-        try:
-            record = json.loads(json_path.read_text(encoding="utf-8"))
-        except (OSError, json.JSONDecodeError):
-            continue
-        if not record.get("field"):
-            continue
-        seen += 1
-        if attach_existing(record):
-            changed += 1
-            print(f"  attached: {record.get('title', record.get('paper_id'))}")
-    print(f"Re-attached {changed}/{seen} classified paper(s) to the taxonomy tree.")
+    Repairs a tree or index that has fallen out of sync with the corpus (e.g.
+    after a reset_taxonomy while records kept their classification) without
+    re-downloading, re-extracting, re-embedding or re-running the classifier."""
+    r = sync_with_records()
+    print(
+        f"Checked {r['papers']} classified paper(s): corrected {r['tree_fixed']} in the "
+        f"taxonomy tree and {r['index_fixed']} in the vector index."
+    )
 
 
 def cmd_snowball(args: argparse.Namespace) -> None:
@@ -346,7 +291,7 @@ def cmd_snowball(args: argparse.Namespace) -> None:
         nightly=nc,
     )
     if result.get("interrupted"):
-        print(f"Interrupted after ingesting {result['ingested']} papers (checkpoint saved).")
+        print(f"Interrupted after ingesting {result['ingested']} papers.")
         return
     if args.dry_run:
         print(f"Dry run: {result['would_ingest']} paper(s) would be ingested (tier<={args.tier}).")
@@ -385,20 +330,22 @@ def cmd_healthcheck(args: argparse.Namespace) -> None:
 
 
 def cmd_reset_index(args: argparse.Namespace) -> None:
-    from research_rag.config import QDRANT_COLLECTION
     from research_rag.indexing.vector_store import get_qdrant_client
 
+    collection = active().collection
     client = get_qdrant_client()
     existing = [c.name for c in client.get_collections().collections]
-    if QDRANT_COLLECTION in existing:
-        client.delete_collection(QDRANT_COLLECTION)
-        print(f"Dropped vector store collection '{QDRANT_COLLECTION}'.")
+    if collection in existing:
+        client.delete_collection(collection)
+        print(f"Dropped vector store collection '{collection}'.")
     else:
         print("No vector store collection to drop.")
 
 
 def build_parser() -> argparse.ArgumentParser:
     parser = argparse.ArgumentParser(prog="research_rag", description="Local offline research paper RAG system")
+    parser.add_argument("--library", default=DEFAULT_LIBRARY,
+                        help="Library (per-domain corpus) to act on; see 'libraries'")
     sub = parser.add_subparsers(dest="command", required=True)
 
     p_download = sub.add_parser("download", help="Search and download papers for a topic")
@@ -458,7 +405,7 @@ def build_parser() -> argparse.ArgumentParser:
 
     p_rbt = sub.add_parser(
         "rebuild_taxonomy",
-        help="Repopulate the taxonomy tree from already-classified records (no re-download/LLM)",
+        help="Make the taxonomy tree and vector index agree with the classified records",
     )
     p_rbt.set_defaults(func=cmd_rebuild_taxonomy)
 
@@ -492,13 +439,43 @@ def build_parser() -> argparse.ArgumentParser:
                         help="Batch checkpoint, resumable, CPU-throttle 09:00-22:00, log + notify")
     p_snow.set_defaults(func=cmd_snowball)
 
+    p_libs = sub.add_parser("libraries", help="List libraries (separate per-domain corpora)")
+    p_libs.set_defaults(func=cmd_libraries)
+
+    from research_rag.library_presets import PRESETS
+
+    p_newlib = sub.add_parser("new_library", help="Create a library from a preset")
+    p_newlib.add_argument("--preset", required=True, choices=sorted(PRESETS))
+    p_newlib.set_defaults(func=cmd_new_library)
+
+    p_ui = sub.add_parser("ui", help="Open the web interface (find papers, fetch by topic)")
+    p_ui.add_argument("--port", type=int, default=8501)
+    p_ui.set_defaults(func=cmd_ui)
+
     return parser
+
+
+# Commands that cannot do their job without the local models. Checking first
+# matters most for 'reclassify', which begins by resetting the taxonomy.
+_NEEDS_OLLAMA = {
+    "chat", "classify", "consolidate_taxonomy", "index", "pipeline", "query",
+    "reclassify", "snowball",
+}
 
 
 def main(argv: list[str] | None = None) -> int:
     parser = build_parser()
     args = parser.parse_args(argv)
-    args.func(args)
+    if args.library not in library_slugs():
+        parser.error(f"no library named '{args.library}' (have: {', '.join(library_slugs())})")
+    set_active(args.library)
+    try:
+        if args.command in _NEEDS_OLLAMA or getattr(args, "gate", False):
+            ensure_available()
+        args.func(args)
+    except OllamaUnavailable as exc:
+        print(exc, file=sys.stderr)
+        return 2
     return 0
 
 

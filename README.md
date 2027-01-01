@@ -32,8 +32,10 @@ claims there.
 |---|---|
 | ![Find papers: the route through the taxonomy and a ranked paper list](docs/images/ui_find.png) | ![Ask a question: an answer with numbered citations and its sources](docs/images/ui_ask.png) |
 
-The answer on the right also shows why the sources matter: "two orders of magnitude"
-appears nowhere in the paper it cites, [5]. The small model made that figure up.
+These screenshots use `qwen2.5:7b`. Checked against the cited papers, the answer on the
+right is sound apart from one omission: exciting atoms to a Rydberg state takes a second
+(coupling) laser besides the probe laser. Other answers contained larger mistakes, so check
+the sources before relying on one.
 
 ![Browse: the taxonomy with its descriptions and the papers filed in each topic](docs/images/ui_browse.png)
 
@@ -110,7 +112,7 @@ graphics card:
 This is a small check with labels set by hand before each run, not a benchmark. Both
 models often misfile review papers and microwave radar papers.
 
-The recorded question and the screenshots above used `phi4-mini`.
+The recorded question above used `phi4-mini`, the screenshots `qwen2.5:7b`.
 
 ## Installation
 
@@ -258,4 +260,4 @@ This project is under active development. Its purpose is to explore research lit
 
 ## License
 
-No license is currently specified. Contact the repository owner before reusing or redistributing the code.
+[MIT](LICENSE). The license covers the code, not the papers you download with it.

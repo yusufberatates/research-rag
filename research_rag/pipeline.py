@@ -18,6 +18,7 @@ from research_rag.classifier import (
     attach_existing,
     classify_paper,
     consolidate_taxonomy,
+    node_paths,
     paper_paths,
     summarize_paper,
 )
@@ -238,10 +239,13 @@ def sync_with_records(on_progress: Progress = print_progress) -> dict:
     return {"papers": seen, "tree_fixed": tree_fixed, "index_fixed": index_fixed}
 
 
-def consolidate_and_retag(on_progress: Progress = print_progress) -> dict:
+def consolidate_and_retag(
+    on_progress: Progress = print_progress, known: set[tuple[str, ...]] | None = None,
+) -> dict:
     """Merge redundant sibling nodes, then re-tag papers whose path changed,
-    both in their extracted records and in the vector index."""
-    result = consolidate_taxonomy()
+    both in their extracted records and in the vector index. ``known`` limits
+    the merge to newer nodes, see ``consolidate_taxonomy``."""
+    result = consolidate_taxonomy(known)
     on_progress("consolidate", 0, 1, "Consolidated taxonomy.")
     on_progress("consolidate", 0, 1, f"  before: {result['before']}")
     on_progress("consolidate", 0, 1, f"  after:  {result['after']}")
@@ -292,6 +296,7 @@ def run_fetch(
     from research_rag.query import reset_bm25, reset_router_cache
 
     totals = {"downloaded": 0, "classified": 0, "indexed": 0, "queries_done": 0}
+    known = node_paths()
     n = len(queries)
     for qi, query in enumerate(queries, 1):
         if _cancelled(cancel):
@@ -309,8 +314,8 @@ def run_fetch(
             on_progress("query", qi, n, f"Finished '{query}'.")
 
     if totals["indexed"] and not _cancelled(cancel):
-        on_progress("consolidate", 0, 1, "=== Consolidating taxonomy (merging redundant sibling nodes) ===")
-        consolidate_and_retag(on_progress)
+        on_progress("consolidate", 0, 1, "=== Checking new topics for duplicates ===")
+        consolidate_and_retag(on_progress, known)
 
     # New papers must be visible to the next question in this process.
     reset_bm25()

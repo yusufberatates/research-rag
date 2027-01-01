@@ -30,6 +30,7 @@ from pathlib import Path
 from research_rag.classifier import (
     classify_paper,
     load_taxonomy,
+    node_paths,
     reset_to_seed,
     summarize_paper,
 )
@@ -79,13 +80,14 @@ def cmd_index(args: argparse.Namespace) -> None:
 
 
 def cmd_pipeline(args: argparse.Namespace) -> None:
+    known = node_paths()
     cmd_download(args)
     cmd_extract(args)
     cmd_classify(args)
     cmd_index(args)
-    print("\n=== Auto-consolidating taxonomy (merging redundant sibling nodes) ===")
+    print("\n=== Checking new topics for duplicates ===")
     # Also re-tags records and index chunks: a merge changes papers' paths.
-    result = consolidate_and_retag(on_progress=lambda *_: None)
+    result = consolidate_and_retag(on_progress=lambda *_: None, known=known)
     b = result.get("before", {})
     a = result.get("after",  {})
     delta_ss = b.get("subsubfields", 0) - a.get("subsubfields", 0)

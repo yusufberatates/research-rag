@@ -175,6 +175,13 @@ def _drop_reference_list(answer: str) -> str:
     return _REFERENCE_LIST.sub("", answer).rstrip()
 
 
+def with_dollar_math(answer: str) -> str:
+    r"""Models write formulas as \( .. \) and \[ .. \]; Streamlit renders only
+    $..$ and $$..$$, without spaces inside the dollar signs."""
+    answer = re.sub(r"\\\[\s*(.+?)\s*\\\]", lambda m: f"$${m[1]}$$", answer, flags=re.S)
+    return re.sub(r"\\\(\s*(.+?)\s*\\\)", lambda m: f"${m[1]}$", answer)
+
+
 def _synthesize_with_citations(question: str, nodes: list) -> str:
     """Generate an answer that cites sources inline as [1], [2], etc.
 

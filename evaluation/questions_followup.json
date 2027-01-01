@@ -1,0 +1,106 @@
+{
+ "library": "quantum_radar",
+ "note": "Second set, written by Claude after the first experiment and before the new ranking was built or any search was run on them. About half are short requests, as people type them into Find papers. Fixed from then on.",
+ "questions": [
+  {
+   "id": "q01",
+   "field": "quantum_illumination_theory",
+   "question": "Is two-mode squeezed vacuum the best probe state for quantum illumination?"
+  },
+  {
+   "id": "q02",
+   "field": "quantum_illumination_theory",
+   "question": "papers on the role of quantum discord in sensing with noise"
+  },
+  {
+   "id": "q03",
+   "field": "quantum_illumination_theory",
+   "question": "How much does an imperfect idler memory or storage loss hurt target detection?"
+  },
+  {
+   "id": "q04",
+   "field": "microwave_quantum_radar",
+   "question": "kinetic inductance parametric amplifiers"
+  },
+  {
+   "id": "q05",
+   "field": "microwave_quantum_radar",
+   "question": "How can an amplifier be made directional so that no circulator is needed?"
+  },
+  {
+   "id": "q06",
+   "field": "microwave_quantum_radar",
+   "question": "How do fabrication variations affect Josephson amplifiers?"
+  },
+  {
+   "id": "q07",
+   "field": "microwave_quantum_radar",
+   "question": "searching for axion dark matter with quantum-limited amplifiers"
+  },
+  {
+   "id": "q08",
+   "field": "rydberg_atomic_receivers",
+   "question": "MIMO and antenna arrays with Rydberg atoms"
+  },
+  {
+   "id": "q09",
+   "field": "rydberg_atomic_receivers",
+   "question": "How can Rydberg atoms give an electric field measurement traceable to SI units?"
+  },
+  {
+   "id": "q10",
+   "field": "rydberg_atomic_receivers",
+   "question": "quantum gates between neutral atoms using the Rydberg blockade"
+  },
+  {
+   "id": "q11",
+   "field": "quantum_lidar",
+   "question": "single-photon lidar with heralded photons"
+  },
+  {
+   "id": "q12",
+   "field": "quantum_lidar",
+   "question": "imaging an object with photons that never touched it"
+  },
+  {
+   "id": "q13",
+   "field": "quantum_detection_theory",
+   "question": "What precision can squeezed light give in an interferometer?"
+  },
+  {
+   "id": "q14",
+   "field": "quantum_detection_theory",
+   "question": "quantum Fisher information of Gaussian states"
+  },
+  {
+   "id": "q15",
+   "field": "quantum_detection_theory",
+   "question": "How can quantum sensing be kept secret from an eavesdropper?"
+  },
+  {
+   "id": "q16",
+   "field": "supporting_quantum_optics",
+   "question": "Hong-Ou-Mandel interference experiments"
+  },
+  {
+   "id": "q17",
+   "field": "supporting_quantum_optics",
+   "question": "photon blockade and antibunching in superconducting circuits"
+  },
+  {
+   "id": "q18",
+   "field": "supporting_quantum_optics",
+   "question": "entanglement swapping with continuous variables"
+  },
+  {
+   "id": "q19",
+   "field": "supporting_quantum_optics",
+   "question": "How do magnons couple to microwaves and light?"
+  },
+  {
+   "id": "q20",
+   "field": "critical_assessment_literature",
+   "question": "reviews of quantum radar and what it can realistically do"
+  }
+ ]
+}

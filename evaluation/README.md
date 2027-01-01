@@ -122,3 +122,15 @@ python evaluation/evaluate.py run
 python evaluation/evaluate.py sheet
 python evaluation/evaluate.py score author_with_ai=marks_1.txt claude=marks_2.txt
 ```
+
+## Follow-up: a better ranking for Find papers
+
+Fixed before the new ranking was built or run on the new questions:
+
+- **Change:** each search makes a list of different papers. Vector search counts fully, the
+  tree and the keywords half, and all 8 places are filled. These weights scored best among 20
+  combinations on the first 30 questions, so those questions cannot be used to test them.
+- **Test:** the 20 new questions in [`questions_followup.json`](questions_followup.json).
+- **Main comparison:** nDCG of the new against the old Find papers. Vector only, and the new
+  ranking without the tree, are run as well.
+- **Judge:** Claude (AI), not shown which version found a paper.

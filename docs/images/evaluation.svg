@@ -2,7 +2,7 @@
 <title>Ranking quality of five searches, scored by two judges</title>
 <defs><marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#666666"/></marker></defs>
 <rect width="1200" height="452" fill="#ffffff"/>
-<text x="24" y="36" font-size="20" fill="#191919" font-weight="600" text-anchor="start">Plain vector search ranked papers best, for both judges</text>
+<text x="24" y="36" font-size="20" fill="#191919" font-weight="600" text-anchor="start">First experiment: plain vector search ranked papers best, for both judges</text>
 <text x="24" y="58" font-size="13" fill="#666666" font-weight="400" text-anchor="start">Mean nDCG of the top 8 papers over 30 questions. 1 is a perfect ranking; higher is better.</text>
 <rect x="24" y="78" width="12" height="12" rx="3" fill="#257de0" stroke="#257de0"/>
 <text x="42" y="89" font-size="13" fill="#191919" font-weight="400" text-anchor="start">Judge: author with AI help</text>
@@ -33,7 +33,7 @@
 <text x="903.0" y="258" font-size="12" fill="#191919" font-weight="400" text-anchor="start">0.75</text>
 <path d="M250 265h511.14a4 4 0 0 1 4 4v11a4 4 0 0 1 -4 4h-511.14z" fill="#f47230"/>
 <text x="773.14" y="279" font-size="12" fill="#191919" font-weight="400" text-anchor="start">0.60</text>
-<text x="238" y="333" font-size="13" fill="#191919" font-weight="400" text-anchor="end">Find papers (tree + both)</text>
+<text x="238" y="333" font-size="13" fill="#191919" font-weight="400" text-anchor="end">Old Find papers (tree + both)</text>
 <path d="M250 308h590.26a4 4 0 0 1 4 4v11a4 4 0 0 1 -4 4h-590.26z" fill="#257de0"/>
 <text x="852.26" y="322" font-size="12" fill="#191919" font-weight="400" text-anchor="start">0.69</text>
 <path d="M250 329h521.46a4 4 0 0 1 4 4v11a4 4 0 0 1 -4 4h-521.46z" fill="#f47230"/>

@@ -3,7 +3,10 @@
 Does descending the topic tree find better papers than plain search?
 
 **Result:** no. Plain vector search ranked papers better than the tree, and better than the
-app's Find papers, which merges the tree with two other searches. Both sets of marks show that.
+app's Find papers at that time, which merged the tree with two other searches. Both sets of
+marks show that. Find papers was then changed, and the new version did better on new questions:
+see [the follow-up](#follow-up-a-better-ranking-for-find-papers). Everything before that
+section describes the first experiment and the old Find papers.
 
 **Who judged:** the author with the help of an AI tool ("author" below), and Claude, an AI
 model. No set of marks was made by a person alone.
@@ -81,7 +84,7 @@ not on the main result.
 | Vector only | vector search over all papers |
 | Keywords only | BM25 over titles, abstracts and summaries |
 | Vector + keywords | the two above merged by rank, no tree |
-| Find papers | what the app does: tree, vector and keywords merged |
+| Find papers | what the app did then: tree, vector and keywords merged |
 
 - **Marks:** every paper that any method returned was marked relevant, partly relevant or not
   relevant. Neither judge was shown which method found a paper or how high it was ranked.
@@ -134,3 +137,34 @@ Fixed before the new ranking was built or run on the new questions:
 - **Main comparison:** nDCG of the new against the old Find papers. Vector only, and the new
   ranking without the tree, are run as well.
 - **Judge:** Claude (AI), not shown which version found a paper.
+
+### Follow-up results
+
+The new Find papers ranked better than the old one. It is about level with plain vector
+search, and the tree did not help it. Means over 20 questions:
+
+| Method | nDCG | Precision | Recall | New Find papers minus this, nDCG (95% interval) |
+|---|---|---|---|---|
+| New ranking without the tree | 0.89 | 0.56 | 0.86 | −0.02 (−0.07 to +0.02) |
+| **Find papers, new** | 0.87 | 0.56 | 0.87 | |
+| Vector only | 0.86 | 0.56 | 0.86 | +0.01 (−0.06 to +0.07) |
+| Find papers, old | 0.63 | 0.47 | 0.72 | +0.24 (+0.12 to +0.35) |
+
+- **Against the old version:** better on 16 questions, worse on 4. In the top 4 places alone
+  nDCG rose from 0.50 to 0.80, so filling all 8 places is not the only reason.
+- **Against vector only:** better on 10, equal on 2, worse on 8. In the top 4 places it scored
+  lower, 0.80 against 0.84, also within chance.
+- **Against the same ranking without the tree:** better on 4, equal on 9, worse on 7.
+- **Route:** the chosen main field held a relevant paper for 65% of the questions, the final
+  topic for 30%. In the first experiment these were 100% and 73% by Claude's marks. Some
+  questions here are narrower, with few relevant papers in the corpus.
+
+Limits of this test:
+
+- Claude was the only judge. It also wrote the questions and the new ranking, and it knew
+  what result would be good news. No person has checked these marks.
+- 20 questions can show the large gap to the old version, but not small differences.
+- Recall counts only papers that one of these four searches found.
+
+All numbers and marks are in [`results_followup.json`](results_followup.json). To repeat it,
+add `--followup` to `run` and `score`.

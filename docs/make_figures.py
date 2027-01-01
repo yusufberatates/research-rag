@@ -269,12 +269,12 @@ def query_trace() -> None:
             s.text(x + 12, y, clip(title, 46), 12)
             s.text(x + 356, y, f"{score:.2f}", 12, MUTED, anchor="end")
         if not best:
-            s.text(x + 12, 364, "nothing the other two had missed", 12, MUTED)
+            s.text(x + 12, 364, "no matches", 12, MUTED)
 
-    # output of Find: the merged list; "on_topic" is added to the trace by hand
+    # output of Find: the merged list; "on_topic" is added to the trace afterwards
     judged = [p["on_topic"] for p in papers if "on_topic" in p]
-    s.text(24, 502, "Output of Find: the papers merged by rank" + (
-        f", {sum(judged)} of {len(judged)} on topic (judged by hand)" if judged else ""), 15, weight=600)
+    s.text(24, 502, "Output of Find: merged by rank, whole corpus counts double" + (
+        f", {sum(judged)} of {len(judged)} on topic (judged by Claude, an AI)" if judged else ""), 15, weight=600)
     s.rect(24, 514, 1152, 12 + 24 * len(papers))
     for j, p in enumerate(papers):
         y, off = 536 + j * 24, p.get("on_topic") is False
@@ -372,10 +372,10 @@ def evaluation() -> None:
         return
     judges = json.loads(results.read_text(encoding="utf-8"))["judges"]
     labels = {"vector": "Vector only", "vector_bm25": "Vector + keywords, no tree", "bm25": "Keywords only",
-              "find": "Find papers (tree + both)", "tree": "Tree only"}
+              "find": "Old Find papers (tree + both)", "tree": "Tree only"}
     names = {"author_with_ai": "Judge: author with AI help", "claude": "Judge: Claude (AI)"}
     s = Svg(1200, 452, "Ranking quality of five searches, scored by two judges")
-    s.text(24, 36, "Plain vector search ranked papers best, for both judges", 20, weight=600)
+    s.text(24, 36, "First experiment: plain vector search ranked papers best, for both judges", 20, weight=600)
     s.text(24, 58, "Mean nDCG of the top 8 papers over 30 questions. 1 is a perfect ranking; higher is better.", 13, MUTED)
     for i, (judge, color) in enumerate(zip(names, (BLUE, ORANGE))):
         s.rect(24 + i * 220, 78, 12, 12, color, color, r=3)

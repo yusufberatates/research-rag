@@ -1,0 +1,427 @@
+{
+  "first": {
+    "quantum_radar": {
+      "mistakes": {
+        "0.3": {
+          "in_library": 0,
+          "near": 15,
+          "unrelated": 15
+        },
+        "0.4": {
+          "in_library": 0,
+          "near": 15,
+          "unrelated": 15
+        },
+        "0.5": {
+          "in_library": 0,
+          "near": 13,
+          "unrelated": 9
+        },
+        "0.55": {
+          "in_library": 0,
+          "near": 11,
+          "unrelated": 2
+        },
+        "0.6": {
+          "in_library": 0,
+          "near": 4,
+          "unrelated": 1
+        },
+        "0.65": {
+          "in_library": 2,
+          "near": 3,
+          "unrelated": 0
+        },
+        "0.7": {
+          "in_library": 3,
+          "near": 0,
+          "unrelated": 0
+        }
+      },
+      "scores": {
+        "in_library": {
+          "Why does quantum illumination keep an advantage even when noise destroys the entanglement?": 0.798,
+          "Which receiver designs can reach the quantum illumination advantage in practice?": 0.789,
+          "How do Gaussian states perform for detecting a weakly reflecting target?": 0.705,
+          "Has a quantum advantage in target detection been shown experimentally?": 0.781,
+          "How do Josephson travelling-wave parametric amplifiers reach wide bandwidth with low noise?": 0.827,
+          "What limits the gain and saturation power of Josephson parametric amplifiers?": 0.808,
+          "How is entanglement between microwave fields generated and verified?": 0.788,
+          "How can single microwave photons be detected?": 0.782,
+          "What experiments have built a radar that uses entangled microwave signals?": 0.777,
+          "Can Rydberg atoms receive AM, FM or digital communication signals?": 0.808,
+          "How sensitive are Rydberg electrometers, and what limits their sensitivity?": 0.758,
+          "How can Rydberg receivers be used for radar or imaging?": 0.78,
+          "How can electromagnetically induced transparency be told apart from Autler-Townes splitting?": 0.821,
+          "How can quantum light improve lidar or optical ranging?": 0.819,
+          "How can correlated photon pairs detect a distant object in bright background light?": 0.792,
+          "Can entangled photons improve the resolution of an imaging system?": 0.763,
+          "What is the minimum error probability when distinguishing two quantum states?": 0.805,
+          "How does photon loss affect phase estimation at the Heisenberg limit?": 0.823,
+          "How can several parameters be estimated at once with quantum probes?": 0.813,
+          "What does the quantum Chernoff or Stein bound say about many copies of a state?": 0.781,
+          "How can a network of entangled sensors measure a global property?": 0.749,
+          "How are entangled photon pairs produced by spontaneous parametric down-conversion?": 0.846,
+          "How can a quantum signal be converted between microwave and optical frequencies?": 0.777,
+          "How is a superconducting qubit read out through a microwave resonator?": 0.717,
+          "How can the motion of a mechanical oscillator be cooled or squeezed with light?": 0.748,
+          "How is two-mode squeezed vacuum generated and measured?": 0.775,
+          "What causes entanglement between two qubits to disappear in a finite time?": 0.772,
+          "How can quantum states be stored in an atomic or spin ensemble memory?": 0.756,
+          "Is quantum radar practical compared with the best classical radar?": 0.799,
+          "What are the main obstacles to using quantum illumination at microwave frequencies?": 0.799,
+          "Is two-mode squeezed vacuum the best probe state for quantum illumination?": 0.797,
+          "papers on the role of quantum discord in sensing with noise": 0.837,
+          "How much does an imperfect idler memory or storage loss hurt target detection?": 0.642,
+          "kinetic inductance parametric amplifiers": 0.726,
+          "How can an amplifier be made directional so that no circulator is needed?": 0.637,
+          "How do fabrication variations affect Josephson amplifiers?": 0.727,
+          "searching for axion dark matter with quantum-limited amplifiers": 0.769,
+          "MIMO and antenna arrays with Rydberg atoms": 0.764,
+          "How can Rydberg atoms give an electric field measurement traceable to SI units?": 0.823,
+          "quantum gates between neutral atoms using the Rydberg blockade": 0.797,
+          "single-photon lidar with heralded photons": 0.761,
+          "imaging an object with photons that never touched it": 0.69,
+          "What precision can squeezed light give in an interferometer?": 0.779,
+          "quantum Fisher information of Gaussian states": 0.807,
+          "How can quantum sensing be kept secret from an eavesdropper?": 0.809,
+          "Hong-Ou-Mandel interference experiments": 0.709,
+          "photon blockade and antibunching in superconducting circuits": 0.739,
+          "entanglement swapping with continuous variables": 0.76,
+          "How do magnons couple to microwaves and light?": 0.75,
+          "reviews of quantum radar and what it can realistically do": 0.803,
+          "What is quantum reading of a digital memory, and when does it beat classical light?": 0.845,
+          "How can a Bose-Einstein condensate improve the measurement of gravity?": 0.72,
+          "How does feedback help microwave quantum illumination?": 0.866,
+          "How does a Rydberg atom superheterodyne receiver measure the phase of a radio signal?": 0.791,
+          "How can a quantum dot be used as a single-photon source?": 0.783,
+          "What does entangled light offer for measuring delicate samples that light can damage?": 0.752,
+          "How does ghost imaging work, and does it need entanglement?": 0.739,
+          "How is a trapped-ion qubit read out with a superconducting photon detector built into the trap?": 0.779,
+          "Does a quantum two-mode squeezing radar detect targets better than a classical noise radar?": 0.8
+        },
+        "near": {
+          "How do SQUID arrays record the magnetic fields of the brain in magnetoencephalography?": 0.671,
+          "What limits the efficiency of perovskite solar cells?": 0.591,
+          "How is plasma confined in a tokamak?": 0.499,
+          "What explains high-temperature superconductivity in cuprates?": 0.651,
+          "How are topological insulator surface states measured?": 0.62,
+          "How does weather radar estimate rainfall?": 0.595,
+          "How do lithium-ion battery anodes degrade?": 0.528,
+          "How is X-ray crystallography used to solve protein structures?": 0.574,
+          "How do seismometers locate earthquakes?": 0.586,
+          "How are exoplanets found with the transit method?": 0.549,
+          "How do neutrino detectors tell neutrino flavours apart?": 0.591,
+          "How do antenna arrays in 5G base stations manage many users?": 0.554,
+          "How does ultrasound imaging show blood flow?": 0.438,
+          "How are transistors scaled below 5 nanometres?": 0.657,
+          "How does magnetic resonance imaging create contrast between tissues?": 0.589
+        },
+        "unrelated": {
+          "How do I bake sourdough bread with a crisp crust?": 0.487,
+          "What caused the fall of the Western Roman Empire?": 0.478,
+          "How does CRISPR edit genes in human cells?": 0.524,
+          "What are the symptoms of iron deficiency?": 0.518,
+          "Which monetary policy reduces inflation fastest?": 0.517,
+          "How do honeybees communicate the location of flowers?": 0.565,
+          "What is the best training plan for a marathon?": 0.511,
+          "How do transformers in large language models use attention?": 0.605,
+          "How does photosynthesis convert carbon dioxide into sugar?": 0.495,
+          "Who wrote the novel Crime and Punishment?": 0.492,
+          "How are vaccines tested in clinical trials?": 0.526,
+          "What is the offside rule in football?": 0.511,
+          "How does plate tectonics form mountains?": 0.467,
+          "How should a small company file its taxes?": 0.466,
+          "How do antibiotics become ineffective through bacterial resistance?": 0.501
+        }
+      }
+    },
+    "optics": {
+      "mistakes": {
+        "0.3": {
+          "in_library": 0,
+          "near": 10,
+          "unrelated": 15
+        },
+        "0.4": {
+          "in_library": 0,
+          "near": 10,
+          "unrelated": 14
+        },
+        "0.5": {
+          "in_library": 0,
+          "near": 8,
+          "unrelated": 1
+        },
+        "0.55": {
+          "in_library": 0,
+          "near": 6,
+          "unrelated": 0
+        },
+        "0.6": {
+          "in_library": 0,
+          "near": 2,
+          "unrelated": 0
+        },
+        "0.65": {
+          "in_library": 0,
+          "near": 0,
+          "unrelated": 0
+        },
+        "0.7": {
+          "in_library": 0,
+          "near": 0,
+          "unrelated": 0
+        }
+      },
+      "scores": {
+        "in_library": {
+          "How are freeform lenses designed for a prescribed irradiance?": 0.755,
+          "How can a wavefront and an irradiance be controlled at the same time with two freeform surfaces?": 0.745,
+          "Which optical setups implement quantum cryptography protocols?": 0.802,
+          "What optical components are needed for quantum key distribution?": 0.745,
+          "How do you design a freeform imaging system with several mirrors?": 0.827,
+          "Which designs use multiple reflections on freeform surfaces?": 0.801,
+          "How can photovoltaic ferroelectric materials be used in all-optical devices?": 0.842,
+          "Can light switch the polarization of a ferroelectric material?": 0.703,
+          "How can large meta-optics be designed with full-wave simulation?": 0.787,
+          "How can memory use be reduced in inverse design of metasurfaces?": 0.761
+        },
+        "near": {
+          "How does adaptive optics correct telescope images?": 0.592,
+          "How does optical coherence tomography image the retina?": 0.536,
+          "How are ultrashort laser pulses compressed?": 0.507,
+          "How do optical tweezers trap cells?": 0.555,
+          "How is light amplified in erbium-doped fibres?": 0.638,
+          "How are photonic crystal fibres made?": 0.592,
+          "How does laser cooling slow atoms?": 0.481,
+          "How are optical frequency combs stabilised?": 0.569,
+          "How do fluorescence microscopes beat the diffraction limit?": 0.63,
+          "How do LIDAR sensors measure distance?": 0.472
+        },
+        "unrelated": {
+          "How do I bake sourdough bread with a crisp crust?": 0.419,
+          "What caused the fall of the Western Roman Empire?": 0.403,
+          "How does CRISPR edit genes in human cells?": 0.485,
+          "What are the symptoms of iron deficiency?": 0.457,
+          "Which monetary policy reduces inflation fastest?": 0.441,
+          "How do honeybees communicate the location of flowers?": 0.459,
+          "What is the best training plan for a marathon?": 0.492,
+          "How do transformers in large language models use attention?": 0.483,
+          "How does photosynthesis convert carbon dioxide into sugar?": 0.511,
+          "Who wrote the novel Crime and Punishment?": 0.442,
+          "How are vaccines tested in clinical trials?": 0.44,
+          "What is the offside rule in football?": 0.454,
+          "How does plate tectonics form mountains?": 0.44,
+          "How should a small company file its taxes?": 0.397,
+          "How do antibiotics become ineffective through bacterial resistance?": 0.413
+        }
+      }
+    }
+  },
+  "recheck": {
+    "quantum_radar": {
+      "mistakes": {
+        "0.3": {
+          "in_library": 0,
+          "keywords": 0,
+          "turkish": 0,
+          "near": 15,
+          "unrelated": 15
+        },
+        "0.4": {
+          "in_library": 0,
+          "keywords": 0,
+          "turkish": 0,
+          "near": 15,
+          "unrelated": 15
+        },
+        "0.5": {
+          "in_library": 0,
+          "keywords": 0,
+          "turkish": 3,
+          "near": 13,
+          "unrelated": 3
+        },
+        "0.55": {
+          "in_library": 0,
+          "keywords": 0,
+          "turkish": 5,
+          "near": 4,
+          "unrelated": 1
+        },
+        "0.6": {
+          "in_library": 0,
+          "keywords": 0,
+          "turkish": 6,
+          "near": 2,
+          "unrelated": 0
+        },
+        "0.65": {
+          "in_library": 0,
+          "keywords": 1,
+          "turkish": 7,
+          "near": 0,
+          "unrelated": 0
+        },
+        "0.7": {
+          "in_library": 0,
+          "keywords": 4,
+          "turkish": 7,
+          "near": 0,
+          "unrelated": 0
+        }
+      },
+      "scores": {
+        "in_library": {
+          "How can electron-phonon systems be used for terahertz sensing with entanglement?": 0.823,
+          "What quantum correlations appear in optomechanical crystals?": 0.823,
+          "How can a chip-scale transducer make pairs of microwave and optical photons?": 0.814,
+          "Can electron spin ensembles in semiconductors store entanglement?": 0.782,
+          "How can polarization entanglement of microwave photons be purified?": 0.813,
+          "Does a voltage-biased Josephson junction emit single photons?": 0.735,
+          "What is the best possible precision of quantum phase estimation?": 0.81,
+          "How close to the quantum limit does a Josephson ring modulator amplify?": 0.754,
+          "How do Rydberg atoms receive pulsed radio signals?": 0.793,
+          "Is estimating several phases at once better than one at a time?": 0.716,
+          "How can the waveform of a single photon be reshaped?": 0.729,
+          "How does one photon control another in a waveguide?": 0.761,
+          "Why do Rydberg electrometers respond slowly at the start of a pulse?": 0.712,
+          "What causes intermodulation distortion in travelling-wave parametric amplifiers?": 0.795,
+          "Is every entangled state useful for interferometry?": 0.771,
+          "How accurately can quantum pulse compression measure distance?": 0.738,
+          "How is spin squeezing related to entanglement?": 0.819,
+          "Do photons from two different quantum dots interfere?": 0.746,
+          "How is a superconducting qubit protected from Purcell decay?": 0.736,
+          "How are superconducting devices entangled with the help of optical photons?": 0.75
+        },
+        "keywords": {
+          "wideband Rydberg electric field sensor": 0.736,
+          "hyperentanglement concentration": 0.641,
+          "Josephson bifurcation": 0.657,
+          "electromagnetically induced absorption cold atoms": 0.73,
+          "three-wave mixing JTWPA": 0.692,
+          "telecom quantum dot source": 0.699,
+          "two cavity modes entanglement": 0.794,
+          "bright polarization-entangled photon source": 0.783,
+          "thermomechanical squeezing": 0.729,
+          "distributed sensing": 0.707,
+          "optomechanical wavelength conversion": 0.775,
+          "photon pairs standoff detection": 0.734
+        },
+        "turkish": {
+          "Kuantum radar klasik radardan ne zaman daha iyidir?": 0.598,
+          "Rydberg atomları ile radyo dalgaları nasıl ölçülür?": 0.721,
+          "Sıkıştırılmış ışık ölçüm hassasiyetini nasıl artırır?": 0.464,
+          "Josephson parametrik yükselteçleri nasıl çalışır?": 0.628,
+          "Dolanık fotonlar nasıl üretilir?": 0.495,
+          "Kuantum aydınlatma nedir?": 0.467,
+          "Kuantum noktaları tek foton kaynağı olarak nasıl kullanılır?": 0.526,
+          "Süperiletken kübitler nasıl okunur?": 0.512
+        },
+        "near": {
+          "How do earthquakes damage tall buildings?": 0.436,
+          "How do radio telescopes map distant galaxies?": 0.617,
+          "How does a hydrogen fuel cell produce electricity?": 0.521,
+          "How do wind turbines turn wind into power?": 0.471,
+          "How does a nuclear reactor control its chain reaction?": 0.503,
+          "How do jet engines produce thrust?": 0.501,
+          "How do ocean currents carry heat?": 0.504,
+          "How do liquid crystal displays show colours?": 0.505,
+          "How do loudspeakers reproduce low frequencies?": 0.624,
+          "How does Bluetooth avoid interference between devices?": 0.594,
+          "How do airbag sensors detect a crash?": 0.587,
+          "How do graphene batteries charge quickly?": 0.546,
+          "How does an electric motor control its speed?": 0.545,
+          "How do hearing aids reduce background noise?": 0.542,
+          "How do satellites stay in orbit?": 0.503
+        },
+        "unrelated": {
+          "How do I grow tomatoes on a balcony?": 0.467,
+          "Why did the Ottoman Empire lose the First World War?": 0.477,
+          "How do stem cells become nerve cells?": 0.528,
+          "What is the difference between a violin and a viola?": 0.468,
+          "How do I prepare for a job interview?": 0.495,
+          "Why do cats purr?": 0.477,
+          "How does the human liver break down alcohol?": 0.499,
+          "What are the rules of chess castling?": 0.557,
+          "How do courts decide copyright cases?": 0.446,
+          "Which foods lower cholesterol?": 0.433,
+          "How do children learn a second language?": 0.453,
+          "What makes a good detective novel?": 0.495,
+          "How do I repair a flat bicycle tyre?": 0.51,
+          "Why do leaves change colour in autumn?": 0.473,
+          "How did Renaissance painters make their paints?": 0.474
+        }
+      }
+    },
+    "optics": {
+      "mistakes": {
+        "0.3": {
+          "near": 15,
+          "unrelated": 15
+        },
+        "0.4": {
+          "near": 15,
+          "unrelated": 12
+        },
+        "0.5": {
+          "near": 4,
+          "unrelated": 2
+        },
+        "0.55": {
+          "near": 0,
+          "unrelated": 0
+        },
+        "0.6": {
+          "near": 0,
+          "unrelated": 0
+        },
+        "0.65": {
+          "near": 0,
+          "unrelated": 0
+        },
+        "0.7": {
+          "near": 0,
+          "unrelated": 0
+        }
+      },
+      "scores": {
+        "near": {
+          "How do earthquakes damage tall buildings?": 0.406,
+          "How do radio telescopes map distant galaxies?": 0.533,
+          "How does a hydrogen fuel cell produce electricity?": 0.501,
+          "How do wind turbines turn wind into power?": 0.462,
+          "How does a nuclear reactor control its chain reaction?": 0.419,
+          "How do jet engines produce thrust?": 0.431,
+          "How do ocean currents carry heat?": 0.488,
+          "How do liquid crystal displays show colours?": 0.512,
+          "How do loudspeakers reproduce low frequencies?": 0.496,
+          "How does Bluetooth avoid interference between devices?": 0.486,
+          "How do airbag sensors detect a crash?": 0.414,
+          "How do graphene batteries charge quickly?": 0.516,
+          "How does an electric motor control its speed?": 0.459,
+          "How do hearing aids reduce background noise?": 0.415,
+          "How do satellites stay in orbit?": 0.427
+        },
+        "unrelated": {
+          "How do I grow tomatoes on a balcony?": 0.472,
+          "Why did the Ottoman Empire lose the First World War?": 0.376,
+          "How do stem cells become nerve cells?": 0.494,
+          "What is the difference between a violin and a viola?": 0.4,
+          "How do I prepare for a job interview?": 0.418,
+          "Why do cats purr?": 0.378,
+          "How does the human liver break down alcohol?": 0.411,
+          "What are the rules of chess castling?": 0.51,
+          "How do courts decide copyright cases?": 0.427,
+          "Which foods lower cholesterol?": 0.411,
+          "How do children learn a second language?": 0.384,
+          "What makes a good detective novel?": 0.457,
+          "How do I repair a flat bicycle tyre?": 0.464,
+          "Why do leaves change colour in autumn?": 0.466,
+          "How did Renaissance painters make their paints?": 0.5
+        }
+      }
+    }
+  }
+}

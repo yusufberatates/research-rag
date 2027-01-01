@@ -294,6 +294,7 @@ Defaults live in `research_rag/config.py`; override via environment variables:
 | `OLLAMA_NUM_CTX` | `8192` | context window requested for the LLM |
 | `OLLAMA_MAX_TOKENS` | `1024` | longest reply; stops a small model that repeats itself endlessly |
 | `EXCERPT_CHARS` | `1200` | how much of each retrieved chunk the LLM reads when answering; lower is faster |
+| `MIN_RELEVANCE_SCORE` | `0.60` | below this similarity Ask refuses and Find papers warns; see [`evaluation/`](../evaluation/README.md#the-relevance-threshold) |
 | `OLLAMA_EMBED_MODEL` | `nomic-embed-text` | embedding model |
 | `OLLAMA_MAX_RETRIES` / `OLLAMA_BACKOFF_BASE` / `OLLAMA_BACKOFF_MAX` | `5` / `2.0` / `60.0` | retry transient Ollama 5xx / timeouts |
 | `SEMANTIC_SCHOLAR_API_KEY` | *(unset)* | S2 key (or use `data/s2_api_key.txt`) |

@@ -47,7 +47,10 @@ _MAX_DESC_CHARS = 500
 # means better grounded but slower: prompt reading dominates on a CPU.
 EXCERPT_CHARS = int(os.environ.get("EXCERPT_CHARS", "1200"))
 _RRF_K = 60
-_MIN_RELEVANCE_SCORE = 0.30  # below this, no relevant papers found
+# Similarity of the best chunk below which the library is taken to hold nothing
+# relevant. Measured in evaluation/threshold.py for nomic-embed-text and
+# INDEX_MODE=chunk; measure again after changing either.
+_MIN_RELEVANCE_SCORE = float(os.environ.get("MIN_RELEVANCE_SCORE", "0.60"))
 
 _QUERY_EXPANSION  = os.environ.get("QUERY_EXPANSION",  "1") == "1"
 _VERBOSE_ROUTING  = os.environ.get("VERBOSE_ROUTING",  "0") == "1"
@@ -485,6 +488,20 @@ def answer_question(
     if history:
         question = _condense_question(question, history)
 
+    # Flat multi-branch search. It covers the whole corpus, so no other search can
+    # find a closer chunk: if this one is too far off, stop before the slow steps.
+    flat_nodes = _flat_retrieve(question)
+    if flat_nodes and _best_score(flat_nodes) < _MIN_RELEVANCE_SCORE:
+        return {
+            "answer": (
+                "No sufficiently relevant papers were found in the library for "
+                "this question. Try a different phrasing, ask in English (this "
+                "search works best in English), or fetch papers on this topic."
+            ),
+            "routing":   "none (below relevance threshold)",
+            "citations": [],
+        }
+
     # Query expansion for BM25 recall
     queries = _expand_query(question)
 
@@ -501,9 +518,6 @@ def answer_question(
         path = [step["name"] for step in descend(question)]
         router_nodes, _ = routed_retrieve(question, path)
 
-    # Flat multi-branch search
-    flat_nodes = _flat_retrieve(question)
-
     # BM25 supplementation for papers not yet covered
     covered_ids = {
         n.node.metadata.get("paper_id")
@@ -517,18 +531,6 @@ def answer_question(
 
     if not all_nodes:
         return _flat_answer(question)
-
-    # Relevance gate
-    if _best_score(all_nodes) < _MIN_RELEVANCE_SCORE:
-        return {
-            "answer": (
-                "No sufficiently relevant papers were found in the corpus for "
-                "this question. Try a different phrasing or expand the corpus "
-                "with `pipeline` on a related topic."
-            ),
-            "routing":   "none (below relevance threshold)",
-            "citations": [],
-        }
 
     # Routing label
     router_ids = {n.node.metadata.get("paper_id") for n in router_nodes if hasattr(n, "node")}

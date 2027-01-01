@@ -135,6 +135,8 @@ and are not part of this repository.
 
 - Sorting and answers depend on the local model. It files some papers under the wrong topic.
 - Text from scanned or unusual PDFs can be poor.
+- Ask in English. In a small test, most Turkish questions were refused although the library
+  had the papers.
 - Semantic Scholar may limit how fast papers can be searched.
 
 ## Tests

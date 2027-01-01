@@ -168,3 +168,42 @@ Limits of this test:
 
 All numbers and marks are in [`results_followup.json`](results_followup.json). To repeat it,
 add `--followup` to `run` and `score`.
+
+## The relevance threshold
+
+When the best chunk in the library is less similar to the question than a threshold, Ask
+refuses to answer and Find papers warns about weak matches. The threshold was 0.30, chosen
+without a test. It never refused anything here, so it is now 0.60.
+
+A first set of questions suggested 0.60. A second set, written and committed before any search
+was run on it, checked that value. Mistakes in the second set:
+
+| Threshold | English questions refused wrongly (of 32) | Turkish questions refused wrongly (of 8) | Missing subjects let through (of 60) |
+|---|---|---|---|
+| 0.30 (before) | 0 | 0 | 60 |
+| 0.50 | 0 | 3 | 22 |
+| 0.55 | 0 | 5 | 5 |
+| **0.60 (now)** | 0 | 6 | 2 |
+| 0.65 | 1 | 7 | 0 |
+| 0.70 | 4 | 7 | 0 |
+
+In the first set, 0.60 refused none of 69 English questions wrongly and let 7 of 55 searches
+on missing subjects through.
+
+- **Other languages:** the embedding model is made for English, so Turkish questions score
+  low even when the library has the papers. The refusal suggests asking in English.
+- **Libraries:** the value fits both the quantum library (537 papers) and the optics library
+  (5 papers).
+
+Limits of this test:
+
+- Claude wrote all questions, and no person has checked them. "Missing" means that the
+  subject is not one the library covers; a few papers may mention it in passing.
+- The 60 searches on missing subjects are 30 questions, each asked in both libraries. The
+  second set has no questions that the optics library can answer.
+- It measures whether a question is refused, not whether an answer is right.
+- The value holds for `nomic-embed-text` and the default way of cutting papers into chunks.
+  After changing either, measure again with `python evaluation/threshold.py`. This needs only
+  the embedding model.
+
+All scores are in [`results_threshold.json`](results_threshold.json).

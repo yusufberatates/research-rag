@@ -297,7 +297,9 @@ def find_papers(
     if not merged:
         note = "No papers indexed in this library yet."
     elif max(scores, default=0.0) < _MIN_RELEVANCE_SCORE:
-        note = "Only weak matches were found; consider fetching papers on this topic."
+        note = (
+            "Only weak matches were found. Try asking in English, or fetch papers on this topic."
+        )
     return {
         "request": request,
         "steps": steps,

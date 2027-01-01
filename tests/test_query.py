@@ -168,6 +168,7 @@ def test_find_papers_ranks_papers_not_chunks(monkeypatch):
     monkeypatch.setattr(navigator, "ensure_available", lambda: None)
     monkeypatch.setattr(navigator, "_MIN_ROUTED_PAPERS", 1)
     monkeypatch.setattr(navigator, "get_index", Index)
+    monkeypatch.setattr(navigator, "get_qdrant_client", lambda: types.SimpleNamespace(collection_exists=lambda _: True))
     monkeypatch.setattr(navigator, "descend", lambda q: [{"name": "optics"}])
     monkeypatch.setattr(navigator, "get_bm25", lambda: type("B", (), {"search": staticmethod(lambda q, top_k: ["arxiv_third"])}))
     found = navigator.find_papers("q", top_k=4)

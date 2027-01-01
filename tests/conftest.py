@@ -9,6 +9,16 @@ import pytest
 sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
 
 
+@pytest.fixture(autouse=True)
+def no_real_store(tmp_path, monkeypatch):
+    """A test that forgets the ``store`` fixture gets an empty store, never the
+    one in ``data/``."""
+    from research_rag.indexing import vector_store
+
+    monkeypatch.setattr(vector_store, "QDRANT_PATH", str(tmp_path / "empty_store"))
+    monkeypatch.setattr(vector_store, "_client", None)
+
+
 @pytest.fixture
 def lib(tmp_path, monkeypatch):
     from research_rag import library

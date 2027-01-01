@@ -1,0 +1,156 @@
+{
+ "library": "quantum_radar",
+ "note": "Written by Claude from the topic and title lists, before any search was run on them. Fixed from then on. 'field' is the main field a question was written for; it is not shown to the judge.",
+ "questions": [
+  {
+   "id": "q01",
+   "field": "quantum_illumination_theory",
+   "question": "Why does quantum illumination keep an advantage even when noise destroys the entanglement?"
+  },
+  {
+   "id": "q02",
+   "field": "quantum_illumination_theory",
+   "question": "Which receiver designs can reach the quantum illumination advantage in practice?"
+  },
+  {
+   "id": "q03",
+   "field": "quantum_illumination_theory",
+   "question": "How do Gaussian states perform for detecting a weakly reflecting target?"
+  },
+  {
+   "id": "q04",
+   "field": "quantum_illumination_theory",
+   "question": "Has a quantum advantage in target detection been shown experimentally?"
+  },
+  {
+   "id": "q05",
+   "field": "microwave_quantum_radar",
+   "question": "How do Josephson travelling-wave parametric amplifiers reach wide bandwidth with low noise?"
+  },
+  {
+   "id": "q06",
+   "field": "microwave_quantum_radar",
+   "question": "What limits the gain and saturation power of Josephson parametric amplifiers?"
+  },
+  {
+   "id": "q07",
+   "field": "microwave_quantum_radar",
+   "question": "How is entanglement between microwave fields generated and verified?"
+  },
+  {
+   "id": "q08",
+   "field": "microwave_quantum_radar",
+   "question": "How can single microwave photons be detected?"
+  },
+  {
+   "id": "q09",
+   "field": "microwave_quantum_radar",
+   "question": "What experiments have built a radar that uses entangled microwave signals?"
+  },
+  {
+   "id": "q10",
+   "field": "rydberg_atomic_receivers",
+   "question": "Can Rydberg atoms receive AM, FM or digital communication signals?"
+  },
+  {
+   "id": "q11",
+   "field": "rydberg_atomic_receivers",
+   "question": "How sensitive are Rydberg electrometers, and what limits their sensitivity?"
+  },
+  {
+   "id": "q12",
+   "field": "rydberg_atomic_receivers",
+   "question": "How can Rydberg receivers be used for radar or imaging?"
+  },
+  {
+   "id": "q13",
+   "field": "rydberg_atomic_receivers",
+   "question": "How can electromagnetically induced transparency be told apart from Autler-Townes splitting?"
+  },
+  {
+   "id": "q14",
+   "field": "quantum_lidar",
+   "question": "How can quantum light improve lidar or optical ranging?"
+  },
+  {
+   "id": "q15",
+   "field": "quantum_lidar",
+   "question": "How can correlated photon pairs detect a distant object in bright background light?"
+  },
+  {
+   "id": "q16",
+   "field": "quantum_lidar",
+   "question": "Can entangled photons improve the resolution of an imaging system?"
+  },
+  {
+   "id": "q17",
+   "field": "quantum_detection_theory",
+   "question": "What is the minimum error probability when distinguishing two quantum states?"
+  },
+  {
+   "id": "q18",
+   "field": "quantum_detection_theory",
+   "question": "How does photon loss affect phase estimation at the Heisenberg limit?"
+  },
+  {
+   "id": "q19",
+   "field": "quantum_detection_theory",
+   "question": "How can several parameters be estimated at once with quantum probes?"
+  },
+  {
+   "id": "q20",
+   "field": "quantum_detection_theory",
+   "question": "What does the quantum Chernoff or Stein bound say about many copies of a state?"
+  },
+  {
+   "id": "q21",
+   "field": "quantum_detection_theory",
+   "question": "How can a network of entangled sensors measure a global property?"
+  },
+  {
+   "id": "q22",
+   "field": "supporting_quantum_optics",
+   "question": "How are entangled photon pairs produced by spontaneous parametric down-conversion?"
+  },
+  {
+   "id": "q23",
+   "field": "supporting_quantum_optics",
+   "question": "How can a quantum signal be converted between microwave and optical frequencies?"
+  },
+  {
+   "id": "q24",
+   "field": "supporting_quantum_optics",
+   "question": "How is a superconducting qubit read out through a microwave resonator?"
+  },
+  {
+   "id": "q25",
+   "field": "supporting_quantum_optics",
+   "question": "How can the motion of a mechanical oscillator be cooled or squeezed with light?"
+  },
+  {
+   "id": "q26",
+   "field": "supporting_quantum_optics",
+   "question": "How is two-mode squeezed vacuum generated and measured?"
+  },
+  {
+   "id": "q27",
+   "field": "supporting_quantum_optics",
+   "question": "What causes entanglement between two qubits to disappear in a finite time?"
+  },
+  {
+   "id": "q28",
+   "field": "supporting_quantum_optics",
+   "question": "How can quantum states be stored in an atomic or spin ensemble memory?"
+  },
+  {
+   "id": "q29",
+   "field": "critical_assessment_literature",
+   "question": "Is quantum radar practical compared with the best classical radar?"
+  },
+  {
+   "id": "q30",
+   "field": "critical_assessment_literature",
+   "question": "What are the main obstacles to using quantum illumination at microwave frequencies?"
+  }
+ ]
+}

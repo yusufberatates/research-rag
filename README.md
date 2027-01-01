@@ -45,6 +45,25 @@ it. Checked against the papers, it has two slips: "compact and portable" comes f
 and phase, not AM and FM. Treat an answer as a guide to the cited papers and check claims
 there.
 
+## Does the Topic Tree Help?
+
+Not for ranking papers, in the first experiment. Five searches answered the same 30
+questions, and two judges marked every paper found without being shown which search found it.
+The judges were the author, helped by an AI tool, and Claude, an AI model. No set of marks was
+made by a person alone.
+
+![Ranking quality of five searches by two judges: vector only is highest for both, the full Find papers search and the tree alone are lower](docs/images/evaluation.svg)
+
+- **Plain vector search was best** for both judges, and better than Find papers on 26 of 30
+  questions by the author's marks and 25 of 30 by Claude's.
+- **The chosen branch is too narrow.** The main field the model picks holds about 72% of the
+  relevant papers, the final topic only 27% (author's marks).
+- **Find papers often returns fewer than 8 papers,** which explains part of the gap. In the
+  top 4 places it still ranks below vector search.
+
+The tree remains useful for browsing. The method, limits and all numbers are in
+[`evaluation/`](evaluation/README.md).
+
 ## Web Interface
 
 | Find papers | Ask a question |

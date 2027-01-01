@@ -168,3 +168,21 @@ Limits of this test:
 
 All numbers and marks are in [`results_followup.json`](results_followup.json). To repeat it,
 add `--followup` to `run` and `score`.
+
+## Written answers
+
+Are the answers of Ask a question backed by the sources they cite? These rules were fixed
+before any question was asked:
+
+- **Questions:** 12 new ones in [`questions_answers.json`](questions_answers.json), written by
+  Claude. Nine are about work in the library. Three are about subjects that no paper in it
+  covers; there the right answer is to say so.
+- **Model:** `qwen2.5:7b`, with the app's normal settings. Each question is asked once.
+- **Unit:** every sentence, split by code. A sentence that makes no claim about the subject is
+  not counted.
+- **Marks:** supported, partly supported or not supported by the papers the sentence cites. A
+  sentence without a citation is checked against all sources of the answer and counted as
+  uncited. The excerpt the model was given is checked first, then the full paper.
+- **Main measure:** share of the claims that are supported.
+- **Also:** whether the answer answers the question, and how many claims lack a citation.
+- **Judge:** Claude (AI), which also wrote the questions and the script.

@@ -1,0 +1,66 @@
+{
+ "library": "quantum_radar",
+ "note": "Written by Claude before any of them was asked. in_library is false where a text search of all papers found nothing on the subject: there the right answer is to say so.",
+ "questions": [
+  {
+   "id": "a01",
+   "question": "What is quantum reading of a digital memory, and when does it beat classical light?",
+   "in_library": true
+  },
+  {
+   "id": "a02",
+   "question": "How can a Bose-Einstein condensate improve the measurement of gravity?",
+   "in_library": true
+  },
+  {
+   "id": "a03",
+   "question": "How does feedback help microwave quantum illumination?",
+   "in_library": true
+  },
+  {
+   "id": "a04",
+   "question": "How does a Rydberg atom superheterodyne receiver measure the phase of a radio signal?",
+   "in_library": true
+  },
+  {
+   "id": "a05",
+   "question": "How can a quantum dot be used as a single-photon source?",
+   "in_library": true
+  },
+  {
+   "id": "a06",
+   "question": "What does entangled light offer for measuring delicate samples that light can damage?",
+   "in_library": true
+  },
+  {
+   "id": "a07",
+   "question": "How does ghost imaging work, and does it need entanglement?",
+   "in_library": true
+  },
+  {
+   "id": "a08",
+   "question": "How is a trapped-ion qubit read out with a superconducting photon detector built into the trap?",
+   "in_library": true
+  },
+  {
+   "id": "a09",
+   "question": "Does a quantum two-mode squeezing radar detect targets better than a classical noise radar?",
+   "in_library": true
+  },
+  {
+   "id": "a10",
+   "question": "How do SQUID arrays record the magnetic fields of the brain in magnetoencephalography?",
+   "in_library": false
+  },
+  {
+   "id": "a11",
+   "question": "How much does it cost to build a quantum radar?",
+   "in_library": false
+  },
+  {
+   "id": "a12",
+   "question": "How does muon tomography image the inside of a pyramid?",
+   "in_library": false
+  }
+ ]
+}

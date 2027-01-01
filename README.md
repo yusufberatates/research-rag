@@ -1,5 +1,7 @@
 # Research RAG
 
+[![Tests](https://github.com/yusufberatates/research-rag/actions/workflows/tests.yml/badge.svg?branch=main)](https://github.com/yusufberatates/research-rag/actions/workflows/tests.yml)
+
 A local-first research literature retrieval system for discovering, organizing, and querying scientific papers.
 
 The pipeline combines academic paper acquisition, PDF extraction, hierarchical classification, local vector indexing, and retrieval-augmented question answering with paper references.

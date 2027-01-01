@@ -1,424 +1,435 @@
 {
- "question": "What advantage does quantum illumination provide over classical illumination for target detection?",
- "model": "phi4-mini",
+ "question": "How do Rydberg atoms measure radio-frequency electric fields?",
+ "model": "qwen2.5:7b",
  "library": "Quantum Radar & Sensing",
  "find": {
-  "seconds": 38,
+  "seconds": 45,
   "steps": [
    {
     "level": "main research field",
-    "name": "quantum_illumination_theory",
+    "name": "rydberg_atomic_receivers",
     "how": "llm",
     "options": 5
    },
    {
     "level": "subfield",
-    "name": "quantum_illumination",
+    "name": "quantum_dynamics",
     "how": "llm",
-    "options": 3
+    "options": 5
    },
    {
     "level": "specific topic",
-    "name": "squeezed_light_sources",
+    "name": "superconducting_circuits",
     "how": "llm",
     "options": 2
    }
   ],
   "searched_path": [
-   "quantum_illumination_theory",
-   "quantum_illumination"
+   "rydberg_atomic_receivers",
+   "quantum_dynamics",
+   "superconducting_circuits"
   ],
   "papers": [
    {
-    "paper_id": "s2_3dbe858f6c6fd16243cf655da8daf641f14f312e",
-    "title": "Detecting a Target With Quantum Entanglement",
-    "authors": "Giacomo Sorelli, N. Treps, F. Grosshans, F. Boust",
-    "year": 2020,
+    "paper_id": "arxiv_1310.7323v3",
+    "title": "Electromagnetically induced transparency and Autler-Townes splitting in superconducting flux quantum circuits",
+    "authors": "Hui-Chen Sun, Yu-xi Liu, J. Q. You, E. Il'ichev, Franco Nori",
+    "year": 2013,
     "path": [
-     "quantum_illumination_theory",
-     "quantum_illumination",
-     "general"
+     "rydberg_atomic_receivers",
+     "quantum_dynamics",
+     "superconducting_circuits"
     ],
-    "url": "https://www.semanticscholar.org/paper/3dbe858f6c6fd16243cf655da8daf641f14f312e",
-    "score": 0.8046218619132682
+    "url": "https://arxiv.org/abs/1310.7323",
+    "score": 0.652924484840668
    },
    {
-    "paper_id": "s2_a5bd8a5baaadd6c523707bcc199f183af30355a3",
-    "title": "Experimental Quantum Target Detection Approaching the Fundamental Helstrom Limit.",
-    "authors": "Feixiang Xu, Xiao-Ming Zhang, Liang Xu, Tao Jiang, M. Yung, Lijian Zhang",
-    "year": 2021,
-    "path": [
-     "quantum_illumination_theory",
-     "quantum_illumination",
-     "general"
-    ],
-    "url": "https://www.semanticscholar.org/paper/a5bd8a5baaadd6c523707bcc199f183af30355a3",
-    "score": 0.7923205992836035
-   },
-   {
-    "paper_id": "arxiv_2310.07198v1",
-    "title": "Advances in Quantum Radar and Quantum LiDAR",
-    "authors": "Ricardo Gallego Torrome, Shabir Barzanjeh",
-    "year": 2023,
-    "path": [
-     "quantum_illumination_theory",
-     "quantum_illumination",
-     "general"
-    ],
-    "url": "https://arxiv.org/abs/2310.07198",
-    "score": 0.7862950215321766
-   },
-   {
-    "paper_id": "s2_2cb844a1a1476645bce64da04740fb2105cfbd70",
-    "title": "The Quantum Illumination Story",
-    "authors": "J. Shapiro",
+    "paper_id": "s2_cb04286b06a766cfe4c89c0a276418e69bf5cbdf",
+    "title": "A Self-Calibrated SI-Traceable Rydberg Atom-Based Radio Frequency Electric Field Probe and Measurement Instrument",
+    "authors": "D. Anderson, R. Sapiro, G. Raithel",
     "year": 2019,
     "path": [
-     "quantum_illumination_theory",
-     "quantum_illumination",
+     "rydberg_atomic_receivers",
+     "squeezed_light_sources",
      "general"
     ],
-    "url": "https://www.semanticscholar.org/paper/2cb844a1a1476645bce64da04740fb2105cfbd70",
-    "score": 0.7479293531163456
+    "url": "https://www.semanticscholar.org/paper/cb04286b06a766cfe4c89c0a276418e69bf5cbdf",
+    "score": 0.8235009299539616
    },
    {
-    "paper_id": "arxiv_0902.0986v1",
-    "title": "Quantum illumination versus coherent-state target detection",
-    "authors": "Jeffrey H. Shapiro, Seth Lloyd",
-    "year": 2009,
+    "paper_id": "s2_b7379be9fd20d66e0749a38f86fe7011ed77d084",
+    "title": "Sub-wavelength imaging and field mapping via electromagnetically induced transparency and Autler-Townes splitting in Rydberg atoms",
+    "authors": "C. Holloway, J. Gordon, A. Schwarzkopf, D. Anderson, Stephanie A. Miller, N. Thaicharoen, G. Raithel",
+    "year": 2014,
     "path": [
-     "quantum_illumination_theory",
-     "quantum_illumination",
+     "rydberg_atomic_receivers",
+     "imaging_radar_reception",
+     "rydberg_atoms"
+    ],
+    "url": "https://www.semanticscholar.org/paper/b7379be9fd20d66e0749a38f86fe7011ed77d084",
+    "score": 0.7747475865210198
+   },
+   {
+    "paper_id": "arxiv_1102.0546v2",
+    "title": "Objectively discerning Autler-Townes Splitting from Electromagnetically Induced Transparency",
+    "authors": "Petr M. Anisimov, Jonathan P. Dowling, Barry C. Sanders",
+    "year": 2011,
+    "path": [
+     "rydberg_atomic_receivers",
+     "quantum_dynamics",
+     "superconducting_circuits"
+    ],
+    "url": "https://arxiv.org/abs/1102.0546",
+    "score": 0.6519251609772783
+   },
+   {
+    "paper_id": "s2_41316ba91015b955e3c390c9291387c6363ed791",
+    "title": "Broadband Rydberg Atom-Based Electric-Field Probe: From Self-Calibrated Measurements to Sub-Wavelength Imaging",
+    "authors": "C. Holloway, J. Gordon, S. Jefferts, A. Schwarzkopf, D. Anderson, Stephanie A. Miller, N. Thaicharoen, G. Raithel",
+    "year": 2014,
+    "path": [
+     "rydberg_atomic_receivers",
+     "quantum_dynamics",
      "general"
     ],
-    "url": "https://arxiv.org/abs/0902.0986",
-    "score": 0.7754736900748123
+    "url": "https://www.semanticscholar.org/paper/41316ba91015b955e3c390c9291387c6363ed791",
+    "score": 0.8193058582251032
    },
    {
-    "paper_id": "s2_3c37811f81d1449b1749a96133085b81f3caa0fd",
-    "title": "Imaging through noise with quantum illumination",
-    "authors": "T. Gregory, P. Moreau, E. Toninelli, M. Padgett",
-    "year": 2019,
+    "paper_id": "s2_43f2f7fbca4033c35f8772303f783de9ba3ff295",
+    "title": "Coherent control of microwave pulse storage in superconducting circuits.",
+    "authors": "P. M. Leung, B. Sanders",
+    "year": 2012,
     "path": [
-     "quantum_illumination_theory",
-     "quantum_illumination",
+     "rydberg_atomic_receivers",
+     "quantum_dynamics",
+     "superconducting_circuits"
+    ],
+    "url": "https://www.semanticscholar.org/paper/43f2f7fbca4033c35f8772303f783de9ba3ff295",
+    "score": 0.6478025216110614
+   },
+   {
+    "paper_id": "arxiv_2401.01663v1",
+    "title": "RF E-field enhanced sensing based on Rydberg-atom-based superheterodyne receiver",
+    "authors": "Wenguang Yang, Minyong Jing, Hao Zhang, Linjie Zhang, Liantuan Xiao, Suotang Jia",
+    "year": 2024,
+    "path": [
+     "rydberg_atomic_receivers",
+     "quantum_dynamics",
      "general"
     ],
-    "url": "https://www.semanticscholar.org/paper/3c37811f81d1449b1749a96133085b81f3caa0fd",
-    "score": 0.7849008527856463
+    "url": "https://arxiv.org/abs/2401.01663",
+    "score": 0.8189184006609481
    },
    {
-    "paper_id": "arxiv_2303.18206v1",
-    "title": "Microwave quantum illumination with correlation-to-displacement conversion",
-    "authors": "Jacopo Angeletti, Haowei Shi, Theerthagiri Lakshmanan, David Vitali, Quntao Zhuang",
-    "year": 2023,
-    "path": [
-     "microwave_quantum_radar",
-     "microwave_electrodynamics",
-     "microwave_quantum_illumination"
-    ],
-    "url": "https://arxiv.org/abs/2303.18206",
-    "score": 0.7254722606353419
-   },
-   {
-    "paper_id": "arxiv_2201.02474v2",
-    "title": "Noiseless linear amplification in quantum target detection using Gaussian states",
-    "authors": "Athena Karsa, Masoud Ghalaii, Stefano Pirandola",
+    "paper_id": "s2_a6f777c65b918b852f0b56caf30a50ce489f25dc",
+    "title": "Sensitivity comparison of two-photon vs three-photon Rydberg electrometry",
+    "authors": "N. Prajapati, N. Bhusal, A. Rotunno, S. Berweger, M. Simons, Alexandra B. Artusio-Glimpse, Ying Ju Wang, Eric Bottomley, Haoquan Fan, C. Holloway",
     "year": 2022,
     "path": [
-     "quantum_illumination_theory",
-     "quantum_illumination",
+     "rydberg_atomic_receivers",
+     "quantum_dynamics",
      "general"
     ],
-    "url": "https://arxiv.org/abs/2201.02474",
-    "score": 0.784224896366674
+    "url": "https://www.semanticscholar.org/paper/a6f777c65b918b852f0b56caf30a50ce489f25dc",
+    "score": 0.7394808332648889
    }
   ],
   "lists": {
    "routed": [
     {
-     "title": "Detecting a Target With Quantum Entanglement",
-     "field": "quantum_illumination_theory",
-     "score": 0.805
+     "title": "Electromagnetically induced transparency and Autler-Townes splitting in superconducting flux quantum circuits",
+     "field": "rydberg_atomic_receivers",
+     "score": 0.653
     },
     {
-     "title": "Experimental Quantum Target Detection Approaching the Fundamental Helstrom Limit.",
-     "field": "quantum_illumination_theory",
-     "score": 0.792
+     "title": "Objectively discerning Autler-Townes Splitting from Electromagnetically Induced Transparency",
+     "field": "rydberg_atomic_receivers",
+     "score": 0.652
     },
     {
-     "title": "Experimental Quantum Target Detection Approaching the Fundamental Helstrom Limit",
-     "field": "quantum_illumination_theory",
-     "score": 0.788
+     "title": "Coherent control of microwave pulse storage in superconducting circuits.",
+     "field": "rydberg_atomic_receivers",
+     "score": 0.648
     },
     {
-     "title": "Advances in Quantum Radar and Quantum LiDAR",
-     "field": "quantum_illumination_theory",
-     "score": 0.786
+     "title": "Electromagnetically induced transparency and Autler-Townes splitting in superconducting flux quantum circuits",
+     "field": "rydberg_atomic_receivers",
+     "score": 0.646
     },
     {
-     "title": "Imaging through noise with quantum illumination",
-     "field": "quantum_illumination_theory",
-     "score": 0.785
+     "title": "Coherent control of microwave pulse storage in superconducting circuits.",
+     "field": "rydberg_atomic_receivers",
+     "score": 0.645
     },
     {
-     "title": "Noiseless linear amplification in quantum target detection using Gaussian states",
-     "field": "quantum_illumination_theory",
-     "score": 0.784
+     "title": "Electromagnetically induced transparency and Autler-Townes splitting in superconducting flux quantum circuits",
+     "field": "rydberg_atomic_receivers",
+     "score": 0.644
     },
     {
-     "title": "Imaging through noise with quantum illumination",
-     "field": "quantum_illumination_theory",
-     "score": 0.783
+     "title": "Coherent control of microwave pulse storage in superconducting circuits.",
+     "field": "rydberg_atomic_receivers",
+     "score": 0.643
     },
     {
-     "title": "Quantum illumination via quantum-enhanced sensing",
-     "field": "quantum_illumination_theory",
-     "score": 0.782
+     "title": "Electromagnetically induced transparency and Autler-Townes splitting in superconducting flux quantum circuits",
+     "field": "rydberg_atomic_receivers",
+     "score": 0.642
     },
     {
-     "title": "Imaging through noise with quantum illumination",
-     "field": "quantum_illumination_theory",
-     "score": 0.78
+     "title": "Electromagnetically induced transparency and Autler-Townes splitting in superconducting flux quantum circuits",
+     "field": "rydberg_atomic_receivers",
+     "score": 0.64
     },
     {
-     "title": "Experimental Quantum Target Detection Approaching the Fundamental Helstrom Limit",
-     "field": "quantum_illumination_theory",
-     "score": 0.779
+     "title": "Electromagnetically induced transparency and Autler-Townes splitting in superconducting flux quantum circuits",
+     "field": "rydberg_atomic_receivers",
+     "score": 0.639
     },
     {
-     "title": "Quantum illumination via quantum-enhanced sensing",
-     "field": "quantum_illumination_theory",
-     "score": 0.778
+     "title": "Electromagnetically induced transparency and Autler-Townes splitting in superconducting flux quantum circuits",
+     "field": "rydberg_atomic_receivers",
+     "score": 0.638
     },
     {
-     "title": "Detecting a Target With Quantum Entanglement",
-     "field": "quantum_illumination_theory",
-     "score": 0.778
+     "title": "Electromagnetically induced transparency and Autler-Townes splitting in superconducting flux quantum circuits",
+     "field": "rydberg_atomic_receivers",
+     "score": 0.637
     }
    ],
    "flat": [
     {
-     "title": "Detecting a Target With Quantum Entanglement",
-     "field": "quantum_illumination_theory",
-     "score": 0.805
+     "title": "A Self-Calibrated SI-Traceable Rydberg Atom-Based Radio Frequency Electric Field Probe and Measurement Instrument",
+     "field": "rydberg_atomic_receivers",
+     "score": 0.824
     },
     {
-     "title": "Experimental Quantum Target Detection Approaching the Fundamental Helstrom Limit.",
-     "field": "quantum_illumination_theory",
-     "score": 0.792
+     "title": "Broadband Rydberg Atom-Based Electric-Field Probe: From Self-Calibrated Measurements to Sub-Wavelength Imaging",
+     "field": "rydberg_atomic_receivers",
+     "score": 0.819
     },
     {
-     "title": "Experimental Quantum Target Detection Approaching the Fundamental Helstrom Limit",
-     "field": "quantum_illumination_theory",
-     "score": 0.788
+     "title": "RF E-field enhanced sensing based on Rydberg-atom-based superheterodyne receiver",
+     "field": "rydberg_atomic_receivers",
+     "score": 0.819
     },
     {
-     "title": "Advances in Quantum Radar and Quantum LiDAR",
-     "field": "quantum_illumination_theory",
-     "score": 0.786
+     "title": "Highly Sensitive Measurement of a Megahertz rf Electric Field with a Rydberg-Atom Sensor",
+     "field": "rydberg_atomic_receivers",
+     "score": 0.817
     }
    ],
    "bm25": [
     {
-     "title": "The Quantum Illumination Story",
-     "field": "quantum_illumination_theory",
-     "score": 0.748
-    },
-    {
-     "title": "The Quantum Illumination Story",
-     "field": "quantum_illumination_theory",
-     "score": 0.742
-    },
-    {
-     "title": "Quantum illumination versus coherent-state target detection",
-     "field": "quantum_illumination_theory",
+     "title": "Sub-wavelength imaging and field mapping via electromagnetically induced transparency and Autler-Townes splitting in Rydberg atoms",
+     "field": "rydberg_atomic_receivers",
      "score": 0.775
     },
     {
-     "title": "Quantum illumination versus coherent-state target detection",
-     "field": "quantum_illumination_theory",
-     "score": 0.767
+     "title": "Sub-wavelength imaging and field mapping via electromagnetically induced transparency and Autler-Townes splitting in Rydberg atoms",
+     "field": "rydberg_atomic_receivers",
+     "score": 0.77
     },
     {
-     "title": "Microwave quantum illumination with correlation-to-displacement conversion",
-     "field": "microwave_quantum_radar",
-     "score": 0.725
+     "title": "Sensitivity comparison of two-photon vs three-photon Rydberg electrometry",
+     "field": "rydberg_atomic_receivers",
+     "score": 0.739
     },
     {
-     "title": "Microwave quantum illumination with correlation-to-displacement conversion",
-     "field": "microwave_quantum_radar",
-     "score": 0.717
+     "title": "Sensitivity comparison of two-photon vs three-photon Rydberg electrometry",
+     "field": "rydberg_atomic_receivers",
+     "score": 0.728
+    },
+    {
+     "title": "Simultaneous use of Cs and Rb Rydberg atoms for dipole moment assessment and RF electric field measurements via electromagnetically induced transparency",
+     "field": "rydberg_atomic_receivers",
+     "score": 0.782
+    },
+    {
+     "title": "Simultaneous use of Cs and Rb Rydberg atoms for dipole moment assessment and RF electric field measurements via electromagnetically induced transparency",
+     "field": "rydberg_atomic_receivers",
+     "score": 0.778
     }
    ],
    "merged": [
     {
-     "title": "Detecting a Target With Quantum Entanglement",
-     "field": "quantum_illumination_theory",
-     "score": 0.805
+     "title": "Electromagnetically induced transparency and Autler-Townes splitting in superconducting flux quantum circuits",
+     "field": "rydberg_atomic_receivers",
+     "score": 0.653
     },
     {
-     "title": "Experimental Quantum Target Detection Approaching the Fundamental Helstrom Limit.",
-     "field": "quantum_illumination_theory",
-     "score": 0.792
+     "title": "A Self-Calibrated SI-Traceable Rydberg Atom-Based Radio Frequency Electric Field Probe and Measurement Instrument",
+     "field": "rydberg_atomic_receivers",
+     "score": 0.824
     },
     {
-     "title": "Experimental Quantum Target Detection Approaching the Fundamental Helstrom Limit",
-     "field": "quantum_illumination_theory",
-     "score": 0.788
-    },
-    {
-     "title": "Advances in Quantum Radar and Quantum LiDAR",
-     "field": "quantum_illumination_theory",
-     "score": 0.786
-    },
-    {
-     "title": "The Quantum Illumination Story",
-     "field": "quantum_illumination_theory",
-     "score": 0.748
-    },
-    {
-     "title": "The Quantum Illumination Story",
-     "field": "quantum_illumination_theory",
-     "score": 0.742
-    },
-    {
-     "title": "Quantum illumination versus coherent-state target detection",
-     "field": "quantum_illumination_theory",
+     "title": "Sub-wavelength imaging and field mapping via electromagnetically induced transparency and Autler-Townes splitting in Rydberg atoms",
+     "field": "rydberg_atomic_receivers",
      "score": 0.775
     },
     {
-     "title": "Quantum illumination versus coherent-state target detection",
-     "field": "quantum_illumination_theory",
-     "score": 0.767
+     "title": "Objectively discerning Autler-Townes Splitting from Electromagnetically Induced Transparency",
+     "field": "rydberg_atomic_receivers",
+     "score": 0.652
     },
     {
-     "title": "Imaging through noise with quantum illumination",
-     "field": "quantum_illumination_theory",
-     "score": 0.785
+     "title": "Broadband Rydberg Atom-Based Electric-Field Probe: From Self-Calibrated Measurements to Sub-Wavelength Imaging",
+     "field": "rydberg_atomic_receivers",
+     "score": 0.819
     },
     {
-     "title": "Microwave quantum illumination with correlation-to-displacement conversion",
-     "field": "microwave_quantum_radar",
-     "score": 0.725
+     "title": "Sub-wavelength imaging and field mapping via electromagnetically induced transparency and Autler-Townes splitting in Rydberg atoms",
+     "field": "rydberg_atomic_receivers",
+     "score": 0.77
     },
     {
-     "title": "Noiseless linear amplification in quantum target detection using Gaussian states",
-     "field": "quantum_illumination_theory",
-     "score": 0.784
+     "title": "Coherent control of microwave pulse storage in superconducting circuits.",
+     "field": "rydberg_atomic_receivers",
+     "score": 0.648
     },
     {
-     "title": "Microwave quantum illumination with correlation-to-displacement conversion",
-     "field": "microwave_quantum_radar",
-     "score": 0.717
+     "title": "RF E-field enhanced sensing based on Rydberg-atom-based superheterodyne receiver",
+     "field": "rydberg_atomic_receivers",
+     "score": 0.819
     },
     {
-     "title": "Imaging through noise with quantum illumination",
-     "field": "quantum_illumination_theory",
-     "score": 0.783
+     "title": "Sensitivity comparison of two-photon vs three-photon Rydberg electrometry",
+     "field": "rydberg_atomic_receivers",
+     "score": 0.739
     },
     {
-     "title": "Quantum illumination via quantum-enhanced sensing",
-     "field": "quantum_illumination_theory",
+     "title": "Electromagnetically induced transparency and Autler-Townes splitting in superconducting flux quantum circuits",
+     "field": "rydberg_atomic_receivers",
+     "score": 0.646
+    },
+    {
+     "title": "Highly Sensitive Measurement of a Megahertz rf Electric Field with a Rydberg-Atom Sensor",
+     "field": "rydberg_atomic_receivers",
+     "score": 0.817
+    },
+    {
+     "title": "Sensitivity comparison of two-photon vs three-photon Rydberg electrometry",
+     "field": "rydberg_atomic_receivers",
+     "score": 0.728
+    },
+    {
+     "title": "Coherent control of microwave pulse storage in superconducting circuits.",
+     "field": "rydberg_atomic_receivers",
+     "score": 0.645
+    },
+    {
+     "title": "Simultaneous use of Cs and Rb Rydberg atoms for dipole moment assessment and RF electric field measurements via electromagnetically induced transparency",
+     "field": "rydberg_atomic_receivers",
      "score": 0.782
     },
     {
-     "title": "Imaging through noise with quantum illumination",
-     "field": "quantum_illumination_theory",
-     "score": 0.78
+     "title": "Electromagnetically induced transparency and Autler-Townes splitting in superconducting flux quantum circuits",
+     "field": "rydberg_atomic_receivers",
+     "score": 0.644
     },
     {
-     "title": "Experimental Quantum Target Detection Approaching the Fundamental Helstrom Limit",
-     "field": "quantum_illumination_theory",
-     "score": 0.779
-    },
-    {
-     "title": "Quantum illumination via quantum-enhanced sensing",
-     "field": "quantum_illumination_theory",
+     "title": "Simultaneous use of Cs and Rb Rydberg atoms for dipole moment assessment and RF electric field measurements via electromagnetically induced transparency",
+     "field": "rydberg_atomic_receivers",
      "score": 0.778
     },
     {
-     "title": "Detecting a Target With Quantum Entanglement",
-     "field": "quantum_illumination_theory",
-     "score": 0.778
+     "title": "Coherent control of microwave pulse storage in superconducting circuits.",
+     "field": "rydberg_atomic_receivers",
+     "score": 0.643
+    },
+    {
+     "title": "Electromagnetically induced transparency and Autler-Townes splitting in superconducting flux quantum circuits",
+     "field": "rydberg_atomic_receivers",
+     "score": 0.642
+    },
+    {
+     "title": "Electromagnetically induced transparency and Autler-Townes splitting in superconducting flux quantum circuits",
+     "field": "rydberg_atomic_receivers",
+     "score": 0.64
+    },
+    {
+     "title": "Electromagnetically induced transparency and Autler-Townes splitting in superconducting flux quantum circuits",
+     "field": "rydberg_atomic_receivers",
+     "score": 0.639
+    },
+    {
+     "title": "Electromagnetically induced transparency and Autler-Townes splitting in superconducting flux quantum circuits",
+     "field": "rydberg_atomic_receivers",
+     "score": 0.638
+    },
+    {
+     "title": "Electromagnetically induced transparency and Autler-Townes splitting in superconducting flux quantum circuits",
+     "field": "rydberg_atomic_receivers",
+     "score": 0.637
     }
    ]
   }
  },
  "ask": {
-  "seconds": 292,
-  "answer": "Quantum illumination provides a clear advantage when compared to Classical Illumination by offering improved sensitivity and error probability at modest distances [7]. It also demonstrates an increase in mutual information between the signal photon pairs, showing that it can outperform traditional methods even with only single detectors used for target detection. The quantum radar's performance enhancement factor Q exceeds classical limits due to entangled photons' properties as opposed to independent or non-entangled sources commonly found within CI [6]. Additionally, while not explicitly stated in these excerpts about the superiority over CW systems like MIQI, it's understood that Quantum Radar (QR) can approach single-shot detection with quantum advantages for various target and background conditions.",
+  "seconds": 311,
+  "answer": "Rydberg atoms measure radio-frequency (RF) electric fields by exploiting the sensitivity of high-lying Rydberg states to RF radiation, which results in large transition matrix elements for RF transitions between these states [4, 6]. The applied RF field causes an Autler-Townes splitting of the energy levels of the Rydberg atoms. This splitting can be detected using electromagnetically induced transparency (EIT) spectroscopy, where a probe laser interacts with the atomic vapor to reveal changes in the atomic response due to the presence of the RF field [1, 3]. \n\nFor instance, an atom-based receiver consists of a valence electron of a single atom that has been laser-excited into a Rydberg state, whose orbital frequency allows near-resonant RF-driven transitions into another Rydberg state. The response of the atomic ensemble to an incident RF field amounts to quantum-mechanical energy level splittings and shifts observed by EIT laser beams [1]. \n\nThese measurements can be used for broadband RF E-field sensing from MHz into the THz regime, offering high sensitivity and wide dynamic range. Moreover, Rydberg-atom-based systems are compact and portable compared to cold atomic systems, making them suitable for various applications such as real-time optical readout of baseband-modulated RF carrier signals [1]. \n\nAdditionally, using superheterodyne techniques with reference waves that are offset in frequency can enable the measurement of both AM depth and FM RF carrier signals [1]. The ability to measure changes in RF field amplitude, phase, or polarization makes Rydberg atoms a versatile tool for electric-field sensing across different frequencies [5].",
   "routing": "hierarchical+flat+bm25",
   "citations": [
    {
     "number": 1,
-    "title": "Microwave Quantum Illumination",
-    "authors": "Shabir Barzanjeh, Saikat Guha, Christian Weedbrook, David Vitali, Jeffrey H. Shapiro, Stefano Pirandola",
-    "year": 2015,
-    "field": "microwave_quantum_radar",
-    "subfield": "quantum_radar_architectures",
-    "subsubfield": "quantum_radar",
-    "url": "https://arxiv.org/abs/1503.00189"
+    "title": "Rydberg Atoms for Radio-Frequency Communications and Sensing: Atomic Receivers for Pulsed RF Field and Phase Detection",
+    "authors": "D. Anderson, R. Sapiro, G. Raithel",
+    "year": 2019,
+    "field": "rydberg_atomic_receivers",
+    "subfield": "imaging_radar_reception",
+    "subsubfield": "rydberg_atoms",
+    "url": "https://www.semanticscholar.org/paper/244e00102b39888dc8c83d984c3607b30be33036"
    },
    {
     "number": 2,
-    "title": "Detecting a Target With Quantum Entanglement",
-    "authors": "Giacomo Sorelli, N. Treps, F. Grosshans, F. Boust",
-    "year": 2020,
-    "field": "quantum_illumination_theory",
-    "subfield": "quantum_illumination",
+    "title": "A Self-Calibrated SI-Traceable Rydberg Atom-Based Radio Frequency Electric Field Probe and Measurement Instrument",
+    "authors": "D. Anderson, R. Sapiro, G. Raithel",
+    "year": 2019,
+    "field": "rydberg_atomic_receivers",
+    "subfield": "squeezed_light_sources",
     "subsubfield": "general",
-    "url": "https://www.semanticscholar.org/paper/3dbe858f6c6fd16243cf655da8daf641f14f312e"
+    "url": "https://www.semanticscholar.org/paper/cb04286b06a766cfe4c89c0a276418e69bf5cbdf"
    },
    {
     "number": 3,
-    "title": "Minimum error probability of quantum illumination",
-    "authors": "G. Palma, J. Borregaard",
-    "year": 2018,
-    "field": "quantum_illumination_theory",
-    "subfield": "quantum_illumination",
-    "subsubfield": "general",
-    "url": "https://www.semanticscholar.org/paper/ae34d4d165315a5d6ec346e58a773ea4661934b3"
+    "title": "Sub-wavelength imaging and field mapping via electromagnetically induced transparency and Autler-Townes splitting in Rydberg atoms",
+    "authors": "C. Holloway, J. Gordon, A. Schwarzkopf, D. Anderson, Stephanie A. Miller, N. Thaicharoen, G. Raithel",
+    "year": 2014,
+    "field": "rydberg_atomic_receivers",
+    "subfield": "imaging_radar_reception",
+    "subsubfield": "rydberg_atoms",
+    "url": "https://www.semanticscholar.org/paper/b7379be9fd20d66e0749a38f86fe7011ed77d084"
    },
    {
     "number": 4,
-    "title": "Quantum Radar: Theory, Limits, and Practical Applications",
-    "authors": "M. C. Karakoç, Abdurrahman Can Kıraç, Özgün Ersoy, Asaf Behzat Sahin",
-    "year": 2024,
-    "field": "microwave_quantum_radar",
-    "subfield": "quantum_radar_architectures",
-    "subsubfield": "quantum_radar",
-    "url": "https://www.semanticscholar.org/paper/6dad578347b15d6d062b63d4d84ebe1f054ca018"
+    "title": "Broadband Rydberg Atom-Based Electric-Field Probe: From Self-Calibrated Measurements to Sub-Wavelength Imaging",
+    "authors": "C. Holloway, J. Gordon, S. Jefferts, A. Schwarzkopf, D. Anderson, Stephanie A. Miller, N. Thaicharoen, G. Raithel",
+    "year": 2014,
+    "field": "rydberg_atomic_receivers",
+    "subfield": "quantum_dynamics",
+    "subsubfield": "general",
+    "url": "https://www.semanticscholar.org/paper/41316ba91015b955e3c390c9291387c6363ed791"
    },
    {
     "number": 5,
-    "title": "Experimental Quantum Target Detection Approaching the Fundamental Helstrom Limit.",
-    "authors": "Feixiang Xu, Xiao-Ming Zhang, Liang Xu, Tao Jiang, M. Yung, Lijian Zhang",
-    "year": 2021,
-    "field": "quantum_illumination_theory",
-    "subfield": "quantum_illumination",
+    "title": "RF E-field enhanced sensing based on Rydberg-atom-based superheterodyne receiver",
+    "authors": "Wenguang Yang, Minyong Jing, Hao Zhang, Linjie Zhang, Liantuan Xiao, Suotang Jia",
+    "year": 2024,
+    "field": "rydberg_atomic_receivers",
+    "subfield": "quantum_dynamics",
     "subsubfield": "general",
-    "url": "https://www.semanticscholar.org/paper/a5bd8a5baaadd6c523707bcc199f183af30355a3"
+    "url": "https://arxiv.org/abs/2401.01663"
    },
    {
     "number": 6,
-    "title": "Quantum advantage in microwave quantum radar",
-    "authors": "R. Assouly, R. Dassonneville, T. Peronnin, A. Bienfait, B. Huard",
-    "year": 2022,
-    "field": "microwave_quantum_radar",
-    "subfield": "quantum_radar_architectures",
-    "subsubfield": "quantum_radar",
-    "url": "https://www.semanticscholar.org/paper/b7bcdb926dd570e5fe29323ceb580c40882fbd43"
-   },
-   {
-    "number": 7,
-    "title": "Quantum-enhanced standoff detection using correlated photon pairs",
-    "authors": "D. England, B. Balaji, B. Sussman",
-    "year": 2018,
-    "field": "quantum_detection_theory",
-    "subfield": "squeezed_light_sources",
+    "title": "Broadband Rydberg Atom-Based Electric-Field Probe for SI-Traceable, Self-Calibrated Measurements",
+    "authors": "C. Holloway, J. Gordon, S. Jefferts, A. Schwarzkopf, D. Anderson, Stephanie A. Miller, N. Thaicharoen, G. Raithel",
+    "year": 2014,
+    "field": "rydberg_atomic_receivers",
+    "subfield": "quantum_dynamics",
     "subsubfield": "general",
-    "url": "https://www.semanticscholar.org/paper/1676501073d95d218d31d8451728cc32afb6cc35"
+    "url": "https://www.semanticscholar.org/paper/e15070ffe9d12704dd56af1f68d7e5b3a520e65b"
    }
   ]
  }
